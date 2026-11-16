@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- admin.html  |  Build v54  |  updated 2026-11-12  |  pairs with roster.js v40, opr.js v7, wv.js v6, and awards.js v2  |  v54: the Permission for Medical Treatment is a parent's permission, so a cadet 18 or older no longer needs it (Tony, 11/12/26). With roster.js VERSION 40 the Waiver Tracker rows and the Cadet Records waiver cells show no Medical cell for a cadet 18 or older; the missing counts, the Complete tag, the "Waivers N of M" chip, and the printed Missing Waivers list leave it out (an adult cadet is counted on 5 waivers); and a new online code for an adult cadet stops listing the medical form among the paper forms. The other five still show "Re-sign at 18". A cadet with no birthdate on file still shows all six. Nothing recorded is deleted. The note at the top of the tracker and the turning-18 section of the printed list now say the Medical permission no longer applies at 18. Cache-buster roster.js?v=40. Build v53 notes: v53: cache-buster wv.js?v=6 (wv.js Build v6: on event waivers the medical consent is for cadets under 18 only, the PSC Agreement can be put on an event with the new Forms button on the event card, every event's packets bring themselves in line with the tracker and the cadets' ages each time the Waiver Tracker opens, never dropping a signed form, and Update records on the "Cadet Records: changes from online signing" card now writes only the ticked items and honors the replace-a-parent choice (in wv.js Build v5 it wrote every listed item); that card also compares phone numbers by their digits and writes them as 972-555-0101, treats the same address typed another way as no change, and leaves a street-only address unticked). No change to this page's own code. Build v52 notes: v52: Cadet Records gains a Home address field (filled by families through the online forms, approved here) and a Change history block on every card listing each change to the contact fields (date, field, old value, new value, who; kept by roster.js VERSION 39 from today on, from edits here, approved sergeant proposals, and the online-signing approve card). The Waiver Tracker's top card is now "Cadet Records: changes from online signing" (wv.js Build v5): every value a family entered that differs from the record, from any code, ticked by default, with Update records or Skip; test signers never appear. Cache-busters roster.js?v=39, wv.js?v=5. Build v51 notes: v51: a Build stamp at the bottom of every admin view (Tony could not find a version number on the page; the only stamps were on the lock screen and in the Roster Editor bar). Nothing else changed. Build v50 notes: v50: event waivers. The Waiver Tracker gets an Event waivers section at the top (rendered by wv.js Build v4): New event makes one shared code for a trip or training day (title, date, location, which forms: the Garland ISD Training Center waiver, the per-trip medical consent, the Simunitions release signed again by everyone except cadets whose release already came in online; which cadets, from the active roster; the day the code closes, the day after the event unless changed). Each event card shows the code with Copy link, Share, and QR, a per-cadet grid (Signed, Waiting on, Paper, Not needed), a Still missing filter, paper marks by tap, and the advisor-only parts: Cadets (edit the list), PDF per cadet per form, All PDFs merged per form, Print still missing (letterhead PDF), Clear signatures per cadet, Close, Reopen, Delete. A Simunitions release signed through an event marks the tracker cell Received "Online: name" over any paper copy. Cache-busters roster.js?v=38, wv.js?v=4. Build v49 notes: v49: the Waiver Tracker's Release of Liability dialog shows which version the family chose when signing online (every parent of a minor is now asked on /waivers), preselects it and names who chose it; for a family that signed before the question existed it only names the version the second-parent answer suggests. The online block on the row shows the same while the paper release is missing. The dialog's filed date is now a date field: today unless an advisor changes it (no future dates), for paperwork filed a day or two late. Cache-buster wv.js?v=3. Build v48 notes: v48: Training Hub gains "Paste from spreadsheet": paste the Date and Topic columns copied from the schedule spreadsheet (extra columns ignored; dates as 1/7/2027, 2027-01-07, or 3-Apr-27), Preview lists what was read with an editable topic and type per row, and Add puts them on the schedule: a date already on the schedule gets its topic and type updated, competitions go in as special dates, everything else as meetings with advisors left blank. NO MEETING rows become No Meeting, Banquet / Fun Day / Holiday Party become Special Event, "Explorer" is replaced with "Cadet". Saves through the same auto-save as the rest of the hub. Build v47 notes: v47: Roster Editor status dropdown gains "Dismissed..." (Tony could not find Dismissed, which lived only behind the row's x button). Picking it opens the same Mark as left dialog with Dismissed preselected (date left and the advisor-only reason); nothing changes until Confirm, and Cancel puts the dropdown back to the previous status. The x button route is unchanged. Build v46 notes: v46: cache-buster only, for awards.js Build v2 (ribbon swatch colors matched to the PSC Proficiency Awards document). Build v45 notes: v45: Cadet Awards tool. New hub tile and view: one card per active cadet (Alumni under their own filter) with every award's status, computed by awards.js from the weekly attendance, logged events, the roster join date, and the award ledger: Presented, Earned (criteria met, not yet presented), Close, In progress, Not started, or Not yet awarded for the advisor-recorded ones. Law Enforcement Training (60 hrs, weekly meetings at 3 hrs plus training events), Community Service (100 hrs), and Law Enforcement Service (100 hrs) accumulate from the join date; Crime Prevention is 4 events in the selected award year; Physical Fitness compares the first and last rowing percentage of the year (rowing log on the card); Perfect Attendance runs join date to anniversary with no unexcused absence (every membership year listed, with a manual-check flag when the attendance records do not cover the whole year); Tenure counts anniversaries with the star device. Mark presented / Add / Record a past presentation store the date presented (and the year, level, or place where it applies) so past awards can be entered; entries can be removed. Drug Abuse Prevention has a training checkbox. Event buckets panel: which award each event name feeds (starting map built in, names typed under Other flagged). Award year chips, filters (Active, Ready to present, Close, Alumni), search. Stored at roster/awards under the shared roster key so the Trackers cadet PDF can show the same statuses. Cache-busters roster.js?v=37, awards.js?v=1. Build v44 notes: v44: cache-busters only, for wv.js Build v2 (Clear per person and Clear all on the online signing block) and roster.js VERSION 36. Build v43 notes: v43: online waiver signing. Every row in the Waiver Tracker gets an online block (Online code, Copy link, Share, QR, Refresh, New code, Cancel, and per-form status; a form with every signature it needs is marked Received automatically as "Online: name"), plus the advisor-only parts: a PDF button per signed form that unseals the records with the reference key and fills the official form with pdf-lib, and a "New parent contacts from online signing" card at the top of the tracker that adds or updates the parent (or new second parent) in Cadet Records, asking before it replaces a value. Cadet Records gains second parent or guardian name, phone, and email. Cache-busters roster.js?v=35, wv.js?v=1, plus the vendored QR library. Build v42 notes: v42: former cadets. The Roster Editor remove button now opens Mark as left: Alumni (stays on the roster as alumni with a date left and the Members-page note filled from the join and left dates when blank) or Dismissed (not in good standing: comes off the shared roster and every page; the status, date, and reason go to the advisor-only ledger RPDRoster.former, reference key, while the Cadet Records entry, waivers, hours, and sergeant notes stay put), plus Remove only for mistakes. Cadet Records gets a filter row (Active, Alumni, Dismissed, All; the limited tier never sees Dismissed) with a status strip on former cadets (dates, reason, Edit date or reason, Reinstate), Reinstate (back on the roster as active with a chosen squad, rank, and join date; the record is untouched), and recovery of records whose cadet was removed before this build (File as alumni, File as dismissed, or Reinstate). Alumni rows in the Roster Editor get a Left date. Cache-buster roster.js?v=34 (the v34 roll-up drops the Not recorded rows from before a cadet joined). Build v41 notes: v41: the review PDF downloads through the shared RPDOpr.pdfDownload (same output); cache-buster for opr.js Build v7. Build v40 notes: v40: cache-buster only, for opr.js Build v6 (Epieos and Have I Been Pwned rows, Open all per step). Build v39 notes: v39: cache-buster only, for opr.js Build v5 (username guesses collapsed into one chip row). Build v38 notes: v38: cache-buster only, for the opr.js Build v4 note rewording. Build v37 notes: v37: cache-buster only, for the opr.js Build v3 fix. Build v36 notes: v36: the review ends with a Reviewer recommendation (Proceed / Proceed with notes / Do not proceed, plus a reason) set by whoever runs it, shared with /sgt and shown as a pill on the card bar; the advisor result stays advisor-only; the PDF prints both side by side. Build v35 notes: Applicants & References gains the Online Presence Review: each applicant card has an Online presence section with Open review, the shared form from opr.js (applicant details, discovery with OSINT Industries and WhatsMyName, identity, accounts and platforms with one-tap links built from the typed handles, searches, reverse image, public records, household and family with a records list, the twelve categories, activity trail), plus the advisor-only result (Clear / Clear with notes / Concerns found / Recommend decline, stored under the reference key so /sgt can never read it), Screenshot in folder markers, Mark Advisor reviewed (locks the form on /sgt) and Reopen, Delete review, and a letterhead PDF (CADET/ONLINE V1) for the applicant folder. A settings strip at the top of the tool names the cleared sergeant whose name is stamped on every /sgt edit, shows how many devices have done the hidden unlock, and has Reset unlocks. Accept and add to roster moves the review to the files-on-hold list with the references; Delete file removes both. Visible build stamps are now version-only. No other tool changed. Prior v34 notes: New Waiver Tracker tool: every active cadet with the six waivers, most missing first. Sergeants mark Received on /sgt; here an advisor marks Filed (today's date), clears a Received mark, or un-files. Printable Missing Waivers list (PDF, CADET/WAIVERS V1). Cadets 18 or older show "Re-sign at 18" on every waiver signed before the birthday; cadets within 60 days of 18 get a "Turns 18 on" tag. Cadet Records: the Waivers chip and its panel now read from the tracker (tap a waiver to open the same dialog); the old checkbox toggles are gone and old checkmarks read as Filed with no date. Pending Approvals: a waiver change in an older sergeant proposal is applied to the tracker when approved. Prior v33 notes: Applicants & References: supports the longer questionnaire (reference.html Build v2). Free-text answers are recognized by their own tag (t:1) so new text questions lay out full width on screen and in the PDF; the PDF now sets short one-line answers two across and uses slightly tighter rows so a clean response still fits one page. No other tool changed. Prior v32 notes: New tool: Applicants & References (full advisor passcode only). Lists observers marked Applied; type in each reference from the paper application and the tool mints a one-time link (rpdcadets.com/reference#CODE) with a Copy link button for pasting into the Outlook email template; tracks Not sent / Sent / Reminder sent / Received / Unable to reach / Link expired; shows the decrypted responses with flagged answers highlighted and builds a letterhead PDF per reference or one file per applicant (pdf-lib, footer label CADET/REFCHECK V1). Responses are locked under a separate advisor-only key, so the sergeant and limited tiers cannot open them. Accept and add to roster: confirm name, pick squad, rank defaults to Probationary, join date defaults to today; adds the roster entry, copies observer contact info into Cadet Records (blank fields only), carries sergeant notes into cadet notes, removes the observer entry, and keeps the reference file on hold until deleted. Hub tile shows a badge for unread responses. Also bumped the roster.js cache-buster from 26 to 30. Prior v31 notes: Ride-Along Log now merges the Trackers inbox on open (cadet-submitted rides appear tagged "Trackers" and count toast shows how many arrived); add, edit, and delete maintain the roster/raIndex duplicate ledger so a deleted entry frees the cadet to resubmit; approving a sergeant ride-along proposal also claims its ledger hash. Prior v30 notes: Act. Sgt. rank dropdown; itemized six-waiver panel; per-cadet sergeant note lines; merged Sergeant Notes panel; waiver-item proposals in Pending Approvals. -->
+<!-- admin.html  |  Build v55  |  updated 2026-11-16  |  pairs with roster.js v40, opr.js v7, wv.js v6, and awards.js v2  |  v55: schedule updates from a photo (Tony, 11/15/26: he sends Claude a picture of the schedule spreadsheet when it changes, Claude reads it and sends back a link, he taps the link, unlocks, and taps Add to schedule). (1) Schedule link: /admin#sched= followed by the rows as base64url text opens the Training Hub after the normal unlock with the Paste from spreadsheet box filled in and the preview showing. The lock screen says a schedule update is ready. Nothing is saved until Add to schedule is tapped, and the link is then taken out of the address. A limited advisor gets a note instead. (2) The paste box reads the advisor columns: Date, Topic, Time, Location, Advisor, Advisor as copied from Excel (tabs) or sent by Claude (| between columns). Date and Topic alone still works and leaves advisors alone. Advisor cells go on that meeting only and are never added to the Advisors list, because the sheet's Advisor columns sometimes hold guest speakers. A blank Advisor cell clears that slot, = leaves a field as it is, Location is set only when it is not RPD, and a blank topic never erases a topic already on the schedule. (3) The preview marks each row Add, Update, or No change, shows what an Update replaces, flags a meeting date that is not a Thursday, folds the rows that already match under one line, and after Add to schedule shows Saved once the save has gone through. Rows that already match are skipped. The Training Hub data shape is unchanged (roster.js VERSION 40 and training.html Build v3 untouched). Build v54 notes: v54: the Permission for Medical Treatment is a parent's permission, so a cadet 18 or older no longer needs it (Tony, 11/12/26). With roster.js VERSION 40 the Waiver Tracker rows and the Cadet Records waiver cells show no Medical cell for a cadet 18 or older; the missing counts, the Complete tag, the "Waivers N of M" chip, and the printed Missing Waivers list leave it out (an adult cadet is counted on 5 waivers); and a new online code for an adult cadet stops listing the medical form among the paper forms. The other five still show "Re-sign at 18". A cadet with no birthdate on file still shows all six. Nothing recorded is deleted. The note at the top of the tracker and the turning-18 section of the printed list now say the Medical permission no longer applies at 18. Cache-buster roster.js?v=40. Build v53 notes: v53: cache-buster wv.js?v=6 (wv.js Build v6: on event waivers the medical consent is for cadets under 18 only, the PSC Agreement can be put on an event with the new Forms button on the event card, every event's packets bring themselves in line with the tracker and the cadets' ages each time the Waiver Tracker opens, never dropping a signed form, and Update records on the "Cadet Records: changes from online signing" card now writes only the ticked items and honors the replace-a-parent choice (in wv.js Build v5 it wrote every listed item); that card also compares phone numbers by their digits and writes them as 972-555-0101, treats the same address typed another way as no change, and leaves a street-only address unticked). No change to this page's own code. Build v52 notes: v52: Cadet Records gains a Home address field (filled by families through the online forms, approved here) and a Change history block on every card listing each change to the contact fields (date, field, old value, new value, who; kept by roster.js VERSION 39 from today on, from edits here, approved sergeant proposals, and the online-signing approve card). The Waiver Tracker's top card is now "Cadet Records: changes from online signing" (wv.js Build v5): every value a family entered that differs from the record, from any code, ticked by default, with Update records or Skip; test signers never appear. Cache-busters roster.js?v=39, wv.js?v=5. Build v51 notes: v51: a Build stamp at the bottom of every admin view (Tony could not find a version number on the page; the only stamps were on the lock screen and in the Roster Editor bar). Nothing else changed. Build v50 notes: v50: event waivers. The Waiver Tracker gets an Event waivers section at the top (rendered by wv.js Build v4): New event makes one shared code for a trip or training day (title, date, location, which forms: the Garland ISD Training Center waiver, the per-trip medical consent, the Simunitions release signed again by everyone except cadets whose release already came in online; which cadets, from the active roster; the day the code closes, the day after the event unless changed). Each event card shows the code with Copy link, Share, and QR, a per-cadet grid (Signed, Waiting on, Paper, Not needed), a Still missing filter, paper marks by tap, and the advisor-only parts: Cadets (edit the list), PDF per cadet per form, All PDFs merged per form, Print still missing (letterhead PDF), Clear signatures per cadet, Close, Reopen, Delete. A Simunitions release signed through an event marks the tracker cell Received "Online: name" over any paper copy. Cache-busters roster.js?v=38, wv.js?v=4. Build v49 notes: v49: the Waiver Tracker's Release of Liability dialog shows which version the family chose when signing online (every parent of a minor is now asked on /waivers), preselects it and names who chose it; for a family that signed before the question existed it only names the version the second-parent answer suggests. The online block on the row shows the same while the paper release is missing. The dialog's filed date is now a date field: today unless an advisor changes it (no future dates), for paperwork filed a day or two late. Cache-buster wv.js?v=3. Build v48 notes: v48: Training Hub gains "Paste from spreadsheet": paste the Date and Topic columns copied from the schedule spreadsheet (extra columns ignored; dates as 1/7/2027, 2027-01-07, or 3-Apr-27), Preview lists what was read with an editable topic and type per row, and Add puts them on the schedule: a date already on the schedule gets its topic and type updated, competitions go in as special dates, everything else as meetings with advisors left blank. NO MEETING rows become No Meeting, Banquet / Fun Day / Holiday Party become Special Event, "Explorer" is replaced with "Cadet". Saves through the same auto-save as the rest of the hub. Build v47 notes: v47: Roster Editor status dropdown gains "Dismissed..." (Tony could not find Dismissed, which lived only behind the row's x button). Picking it opens the same Mark as left dialog with Dismissed preselected (date left and the advisor-only reason); nothing changes until Confirm, and Cancel puts the dropdown back to the previous status. The x button route is unchanged. Build v46 notes: v46: cache-buster only, for awards.js Build v2 (ribbon swatch colors matched to the PSC Proficiency Awards document). Build v45 notes: v45: Cadet Awards tool. New hub tile and view: one card per active cadet (Alumni under their own filter) with every award's status, computed by awards.js from the weekly attendance, logged events, the roster join date, and the award ledger: Presented, Earned (criteria met, not yet presented), Close, In progress, Not started, or Not yet awarded for the advisor-recorded ones. Law Enforcement Training (60 hrs, weekly meetings at 3 hrs plus training events), Community Service (100 hrs), and Law Enforcement Service (100 hrs) accumulate from the join date; Crime Prevention is 4 events in the selected award year; Physical Fitness compares the first and last rowing percentage of the year (rowing log on the card); Perfect Attendance runs join date to anniversary with no unexcused absence (every membership year listed, with a manual-check flag when the attendance records do not cover the whole year); Tenure counts anniversaries with the star device. Mark presented / Add / Record a past presentation store the date presented (and the year, level, or place where it applies) so past awards can be entered; entries can be removed. Drug Abuse Prevention has a training checkbox. Event buckets panel: which award each event name feeds (starting map built in, names typed under Other flagged). Award year chips, filters (Active, Ready to present, Close, Alumni), search. Stored at roster/awards under the shared roster key so the Trackers cadet PDF can show the same statuses. Cache-busters roster.js?v=37, awards.js?v=1. Build v44 notes: v44: cache-busters only, for wv.js Build v2 (Clear per person and Clear all on the online signing block) and roster.js VERSION 36. Build v43 notes: v43: online waiver signing. Every row in the Waiver Tracker gets an online block (Online code, Copy link, Share, QR, Refresh, New code, Cancel, and per-form status; a form with every signature it needs is marked Received automatically as "Online: name"), plus the advisor-only parts: a PDF button per signed form that unseals the records with the reference key and fills the official form with pdf-lib, and a "New parent contacts from online signing" card at the top of the tracker that adds or updates the parent (or new second parent) in Cadet Records, asking before it replaces a value. Cadet Records gains second parent or guardian name, phone, and email. Cache-busters roster.js?v=35, wv.js?v=1, plus the vendored QR library. Build v42 notes: v42: former cadets. The Roster Editor remove button now opens Mark as left: Alumni (stays on the roster as alumni with a date left and the Members-page note filled from the join and left dates when blank) or Dismissed (not in good standing: comes off the shared roster and every page; the status, date, and reason go to the advisor-only ledger RPDRoster.former, reference key, while the Cadet Records entry, waivers, hours, and sergeant notes stay put), plus Remove only for mistakes. Cadet Records gets a filter row (Active, Alumni, Dismissed, All; the limited tier never sees Dismissed) with a status strip on former cadets (dates, reason, Edit date or reason, Reinstate), Reinstate (back on the roster as active with a chosen squad, rank, and join date; the record is untouched), and recovery of records whose cadet was removed before this build (File as alumni, File as dismissed, or Reinstate). Alumni rows in the Roster Editor get a Left date. Cache-buster roster.js?v=34 (the v34 roll-up drops the Not recorded rows from before a cadet joined). Build v41 notes: v41: the review PDF downloads through the shared RPDOpr.pdfDownload (same output); cache-buster for opr.js Build v7. Build v40 notes: v40: cache-buster only, for opr.js Build v6 (Epieos and Have I Been Pwned rows, Open all per step). Build v39 notes: v39: cache-buster only, for opr.js Build v5 (username guesses collapsed into one chip row). Build v38 notes: v38: cache-buster only, for the opr.js Build v4 note rewording. Build v37 notes: v37: cache-buster only, for the opr.js Build v3 fix. Build v36 notes: v36: the review ends with a Reviewer recommendation (Proceed / Proceed with notes / Do not proceed, plus a reason) set by whoever runs it, shared with /sgt and shown as a pill on the card bar; the advisor result stays advisor-only; the PDF prints both side by side. Build v35 notes: Applicants & References gains the Online Presence Review: each applicant card has an Online presence section with Open review, the shared form from opr.js (applicant details, discovery with OSINT Industries and WhatsMyName, identity, accounts and platforms with one-tap links built from the typed handles, searches, reverse image, public records, household and family with a records list, the twelve categories, activity trail), plus the advisor-only result (Clear / Clear with notes / Concerns found / Recommend decline, stored under the reference key so /sgt can never read it), Screenshot in folder markers, Mark Advisor reviewed (locks the form on /sgt) and Reopen, Delete review, and a letterhead PDF (CADET/ONLINE V1) for the applicant folder. A settings strip at the top of the tool names the cleared sergeant whose name is stamped on every /sgt edit, shows how many devices have done the hidden unlock, and has Reset unlocks. Accept and add to roster moves the review to the files-on-hold list with the references; Delete file removes both. Visible build stamps are now version-only. No other tool changed. Prior v34 notes: New Waiver Tracker tool: every active cadet with the six waivers, most missing first. Sergeants mark Received on /sgt; here an advisor marks Filed (today's date), clears a Received mark, or un-files. Printable Missing Waivers list (PDF, CADET/WAIVERS V1). Cadets 18 or older show "Re-sign at 18" on every waiver signed before the birthday; cadets within 60 days of 18 get a "Turns 18 on" tag. Cadet Records: the Waivers chip and its panel now read from the tracker (tap a waiver to open the same dialog); the old checkbox toggles are gone and old checkmarks read as Filed with no date. Pending Approvals: a waiver change in an older sergeant proposal is applied to the tracker when approved. Prior v33 notes: Applicants & References: supports the longer questionnaire (reference.html Build v2). Free-text answers are recognized by their own tag (t:1) so new text questions lay out full width on screen and in the PDF; the PDF now sets short one-line answers two across and uses slightly tighter rows so a clean response still fits one page. No other tool changed. Prior v32 notes: New tool: Applicants & References (full advisor passcode only). Lists observers marked Applied; type in each reference from the paper application and the tool mints a one-time link (rpdcadets.com/reference#CODE) with a Copy link button for pasting into the Outlook email template; tracks Not sent / Sent / Reminder sent / Received / Unable to reach / Link expired; shows the decrypted responses with flagged answers highlighted and builds a letterhead PDF per reference or one file per applicant (pdf-lib, footer label CADET/REFCHECK V1). Responses are locked under a separate advisor-only key, so the sergeant and limited tiers cannot open them. Accept and add to roster: confirm name, pick squad, rank defaults to Probationary, join date defaults to today; adds the roster entry, copies observer contact info into Cadet Records (blank fields only), carries sergeant notes into cadet notes, removes the observer entry, and keeps the reference file on hold until deleted. Hub tile shows a badge for unread responses. Also bumped the roster.js cache-buster from 26 to 30. Prior v31 notes: Ride-Along Log now merges the Trackers inbox on open (cadet-submitted rides appear tagged "Trackers" and count toast shows how many arrived); add, edit, and delete maintain the roster/raIndex duplicate ledger so a deleted entry frees the cadet to resubmit; approving a sergeant ride-along proposal also claims its ledger hash. Prior v30 notes: Act. Sgt. rank dropdown; itemized six-waiver panel; per-cadet sergeant note lines; merged Sergeant Notes panel; waiver-item proposals in Pending Approvals. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -577,7 +577,29 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(15,26,48,0.
 .trn-pv-skip{font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.5}
 .trn-pv-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 10px}
 .trn-pv-bar .note{font-size:12.5px;color:var(--text-muted)}
-@media(max-width:640px){.trn-pv-row{grid-template-columns:80px 1fr;gap:6px}.trn-pv-row.h{display:none}}
+/* Paste preview (Build v55): one block per row that changes, advisors and location under the topic, rows that already match folded away */
+.trn-pv-item{border-bottom:1px solid var(--card-border)}
+.trn-pv-item:last-child{border-bottom:none}
+.trn-pv-item .trn-pv-row{border-bottom:none}
+.trn-pv-date{white-space:nowrap}
+.trn-pv-act.same{color:var(--text-muted)}
+.trn-pv-adv{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px 9px 110px}
+.trn-pv-adv.loc{grid-template-columns:1fr 1fr 1fr}
+.trn-pv-adv label{display:flex;flex-direction:column;gap:3px}
+.trn-pv-adv label>span{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted)}
+.trn-pv-adv .trn-input{padding:6px 9px;font-size:13px}
+.trn-pv-was,.trn-pv-flag{font-size:12px;line-height:1.5;padding:0 10px 9px 110px;color:var(--text-muted)}
+.trn-pv-flag{color:var(--gold-light)}
+.trn-pv-more{margin-top:10px;font-size:12.5px;color:var(--text-muted)}
+.trn-pv-more summary{cursor:pointer;padding:4px 0}
+.trn-pv-same{display:flex;gap:10px;padding:5px 2px;border-top:1px solid var(--card-border)}
+.trn-pv-same span:first-child{min-width:104px;white-space:nowrap}
+.trn-pv-done{margin-top:12px;font-size:13.5px;line-height:1.5;color:#5fd391}
+.trn-pv-done.bad{color:#f87171}
+.trn-pv-from{margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--gold-light)}
+.trn-add.trn-pv-apply{border:1px solid var(--red);background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:12px 18px}
+.trn-add.trn-pv-apply:hover{background:var(--red-glow);border-color:var(--red-glow);color:#fff}
+@media(max-width:640px){.trn-pv-row{grid-template-columns:80px 1fr;gap:6px}.trn-pv-row.h{display:none}.trn-pv-item .trn-pv-row{grid-template-columns:1fr auto;gap:6px 8px}.trn-pv-item .trn-pv-row .trn-pv-act{grid-column:2;grid-row:1;justify-self:end}.trn-pv-item .trn-pv-row [data-pvf="topic"],.trn-pv-item .trn-pv-row [data-pvf="type"]{grid-column:1/-1}.trn-pv-adv,.trn-pv-adv.loc{grid-template-columns:1fr 1fr;padding-left:10px}.trn-pv-adv.loc label:last-child{grid-column:1/-1}.trn-pv-was,.trn-pv-flag{padding-left:10px}}
 .trn-advadd .trn-input{flex:1}
 .trn-month{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1.5px;color:var(--gold-light);margin:24px 0 10px;display:flex;align-items:center;gap:12px}
 .trn-month::after{content:'';flex:1;height:1px;background:var(--card-border)}
@@ -840,7 +862,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(15,26,48,0.
     <button class="lock-btn" id="goBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg><span id="goLabel">Unlock</span></button>
     <div class="lock-error" id="lockErr">Incorrect passcode.</div>
     <div class="lock-home"><a href="index.html">← Return to Home</a></div>
-    <div style="margin-top:16px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted)">Build v54</div>
+    <div style="margin-top:16px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted)">Build v55</div>
   </div>
 </div>
 
@@ -870,7 +892,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(15,26,48,0.
       <button class="back-link" id="rosterBack"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Admin Console</button>
       <div class="bar">
         <div class="status-pill" id="pill"><span class="dot"></span><span id="pillText">Synced</span></div>
-        <span style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted)">Build v54</span>
+        <span style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted)">Build v55</span>
         <button class="btn ghost" id="syncMembersBtn" title="One-time: pull titles and alumni from the Members page into the shared roster">Sync members data</button>
         <button class="btn add" id="addBtn">+ Add Person</button>
       </div>
@@ -1206,7 +1228,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(15,26,48,0.
   </div>
 
   <!-- Build v51: one stamp for every view -->
-  <div id="admStamp" style="text-align:center;margin:34px 0 18px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);user-select:none">Build v54</div>
+  <div id="admStamp" style="text-align:center;margin:34px 0 18px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);user-select:none">Build v55</div>
 
 </div>
 
@@ -1218,7 +1240,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(15,26,48,0.
 <script src="awards.js?v=2"></script>
 <script src="vendor/qrcode-generator-1.4.4.min.js"></script>
 <script>
-console.log('[admin] Build v54');
+console.log('[admin] Build v55');
 const SESSION_KEY = 'rpd761_admin_auth';   // advisor-only; NOT shared with cadet pages
 const TIER_KEY = 'rpd761_admin_tier';      // 'full' (golden) or 'ltd' (limited advisor)
 const LIMITED_TOOLS = ['records','ridealongs','donations'];
@@ -1410,6 +1432,7 @@ function enterApp(){
     if(document.getElementById('catalogView').classList.contains('on')) renderCatalog();
   });
   catalog = RPDRoster.getCatalog();
+  trnLinkOpen().catch(()=>{});   // Build v55: a schedule link (#sched=) opens the Training Hub with its preview
 }
 
 /* ── HUB ── */
@@ -2414,7 +2437,7 @@ function renderTraining(){
   </div>
   <div class="trn-panel">
     <div class="trn-panel-head">Paste from spreadsheet</div>
-    <p class="att-names-note" style="margin-top:0">Copy the Date and Topic columns from the schedule spreadsheet (extra columns are ignored) and paste them here. NO MEETING weeks become No Meeting; Banquet, Fun Day, and Holiday Party become Special Event; competitions go in as special dates. A date already on the schedule gets its topic updated instead of a duplicate. Advisors are left blank.</p>
+    <p class="att-names-note" style="margin-top:0">Copy rows from the schedule spreadsheet and paste them here: Date and Topic, or Date through the second Advisor column to bring the advisors too. A schedule link fills this box for you. NO MEETING weeks become No Meeting; Banquet, Fun Day, and Holiday Party become Special Event; competitions go in as special dates. A date already on the schedule is updated, not duplicated. Names go on that meeting only, not into the Advisors list.</p>
     <textarea class="trn-input trn-paste" id="trnPaste" placeholder="1/7/2027&#9;Mental Health Call&#10;1/14/2027&#9;Gangs"></textarea>
     <div class="trn-advadd"><button class="trn-add" id="trnPastePreview" type="button">Preview</button></div>
     <div id="trnPasteOut"></div>
@@ -2489,13 +2512,27 @@ function bindTraining(){
   document.getElementById('trnAddFeat').addEventListener('click', ()=>{ trnData.featured.push({date:trnNextDate(),type:'s',title:'',desc:''}); renderTraining(); trnSchedule(); });
 }
 
-/* ── Paste from spreadsheet (Build v48) ──
-   Reads lines of "date<TAB>topic..." (any extra columns ignored). Dates: 1/7/2027, 1/7/27, 2027-01-07, 3-Apr-27.
+/* ── Paste from spreadsheet (Build v48; advisor columns, schedule link, and change preview added in Build v55) ──
+   One meeting per line. Columns are split on tabs (a copy from Excel) or on | (a block or link from Claude):
+     Date, Topic                                      topics only; advisors and location are left alone (Build v48 form)
+     Date, Topic, Time, Location, Advisor, Advisor    the spreadsheet's own column order; Time is ignored
+     Date, Topic, Advisor, Advisor                    when the third cell is not a time
+   A line with no tab or | is "date topic". Dates: 1/7/2027, 1/7/27, 2027-01-07, 3-Apr-27.
    Type from the topic: NO MEETING / break weeks -> No Meeting; Banquet, Fun Day, Holiday Party -> Special Event;
-   competition -> Competition (added as a special date card, not a meeting). "Explorer" -> "Cadet". Preview rows
-   keep an editable topic and type; Add applies them (existing date = update, otherwise add) through the hub's auto-save. */
+   competition -> Competition (added as a special date card, not a meeting). "Explorer" -> "Cadet".
+   Build v55 rules:
+     - Advisor cells go on that meeting only (a1 / a2). They are never added to the Advisors list, because the
+       sheet's Advisor columns sometimes hold guest speakers (Tony, 11/15/26). A blank Advisor cell clears that
+       slot, so the rows pasted end up matching the sheet. "=" in a cell means leave that field as it is.
+     - Location is set only when the cell is something other than RPD / Richardson PD / the default location.
+     - A blank topic never erases a topic that is already on the schedule.
+     - The preview marks each row Add, Update, or No change against the schedule as loaded, shows what an Update
+       replaces, and flags a meeting date that is not a Thursday. Rows that already match are skipped.
+   Schedule link: /admin#sched=<base64url of the same lines> fills this box and runs Preview after the normal
+   unlock (trnLinkOpen, called from enterApp). Nothing is saved until Add to schedule is tapped. */
 const TRN_MON3 = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-let trnPasteRows = null;
+const TRN_DOWF = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let trnPasteRows = null, trnPasteFromLink = false;   // Build v55: the second flag is true while the preview came from a schedule link
 function trnPasteDate(tok){
   tok=(tok||'').trim(); let m;
   if((m=tok.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
@@ -2525,58 +2562,210 @@ function trnPasteTopic(raw, type){
   if(t && t===t.toUpperCase() && /[A-Z]{4,}/.test(t)) t=trnTitleCase(t);
   return t;
 }
+function trnLooksTime(s){ return /^\d{1,2}(:\d{2})?\s*([ap]\.?m\.?)?(\s*(-|\u2013|\u2014|to)\s*\d{1,2}(:\d{2})?\s*([ap]\.?m\.?)?)?$/i.test(s) && /:|[ap]\.?m/i.test(s); }
+function trnIsDefaultLoc(s){
+  const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const n=norm(s); if(!n) return true;
+  return n===norm(trnData && trnData.meta && trnData.meta.location) || ['rpd','richardson pd','richardson police','richardson police dept','richardson police department'].indexOf(n)>=0;
+}
+function trnPasteName(c){ return String(c==null?'':c).replace(/\s+/g,' ').trim(); }
 function trnPasteParse(text){
   const rows=[], skipped=[], seen={};
   String(text||'').split(/\r?\n/).forEach(line=>{
     const raw=line.replace(/\u00a0/g,' '); if(!raw.trim()) return;
-    const cells=raw.split('\t').map(c=>c.trim());
+    let cells=null;
+    if(raw.indexOf('\t')>=0) cells=raw.split('\t').map(c=>c.trim());
+    else if(raw.indexOf('|')>=0){ const c=raw.split('|').map(x=>x.trim()); if(trnPasteDate(c[0])) cells=c; }   // | only counts as a column break when the first cell is a date
     let date='', topic='';
-    if(cells.length>1){ date=trnPasteDate(cells[0]); topic=cells[1]||''; if(!date){ skipped.push(raw.trim()); return; } }   // the topic is the column right after the date; time and location columns are ignored
-    else { const m=raw.trim().match(/^(\S+)\s*(.*)$/); date=m?trnPasteDate(m[1]):''; topic=m?m[2].trim():''; if(!date){ skipped.push(raw.trim()); return; } }
+    const r={ a1:'', a2:'', loc:'', hasA1:false, hasA2:false, keepTopic:false, blank:false };
+    if(cells && cells.length>1){
+      date=trnPasteDate(cells[0]); topic=cells[1]||'';
+      if(!date){ skipped.push(raw.trim()); return; }
+      const n=cells.length; let a1, a2, loc;
+      if(n>=5){ loc=cells[3]; a1=cells[4]; if(n>=6) a2=cells[5]; }                       // Date, Topic, Time, Location, Advisor, Advisor (the spreadsheet); anything after is notes
+      else if(n===4 && cells[2]==='' && cells[3]!=='' && trnIsDefaultLoc(cells[3])){ }     // Date, Topic, blank Time, RPD
+      else if(n>=3 && !trnLooksTime(cells[2])){ a1=cells[2]; if(n>=4) a2=cells[3]; }      // Date, Topic, Advisor, Advisor
+      else if(n===4){ loc=cells[3]; }                                                    // Date, Topic, Time, Location
+      if(a1!==undefined && a1!=='='){ r.hasA1=true; r.a1=trnPasteName(a1); }
+      if(a2!==undefined && a2!=='='){ r.hasA2=true; r.a2=trnPasteName(a2); }
+      if(loc!==undefined && loc!=='=' && !trnIsDefaultLoc(loc)) r.loc=trnPasteName(loc);
+    } else {
+      const m=raw.trim().match(/^(\S+)\s*(.*)$/); date=m?trnPasteDate(m[1]):''; topic=m?m[2].trim():'';
+      if(!date){ skipped.push(raw.trim()); return; }
+    }
     if(seen[date]){ skipped.push(raw.trim()+'  (duplicate date)'); return; }
     seen[date]=1;
-    const type=topic?trnPasteType(topic):'o';
-    rows.push({ date, topic: trnPasteTopic(topic, type), type });
+    if(topic==='=') topic='';
+    let type, t;
+    if(topic){ type=trnPasteType(topic); t=trnPasteTopic(topic, type); }
+    else {
+      r.blank=true;
+      const cur=trnData ? trnData.meetings.find(m=>m.date===date) : null;
+      if(cur){ type=cur.type||'t'; t=cur.topic||''; r.keepTopic=true; }                   // blank on the sheet: keep what the schedule has
+      else if(r.a1||r.a2){ type='t'; t='TBD'; }
+      else { type='o'; t=trnPasteTopic('', 'o'); }                                        // a bare new date is a No Meeting week (Build v48)
+    }
+    r.date=date; r.topic=t; r.type=type;
+    rows.push(r);
   });
   rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   return { rows, skipped };
 }
-function trnPasteAction(r){
-  if(r.type==='c') return trnData.featured.some(f=>f.date===r.date && f.type==='c') ? 'update' : 'add';
-  return trnData.meetings.some(m=>m.date===r.date) ? 'update' : 'add';
+function trnPasteFind(r){   // the entry this row would change, or null when the date is new
+  if(r.type==='c') return trnData.featured.find(f=>f.date===r.date && f.type==='c') || null;
+  return trnData.meetings.find(m=>m.date===r.date) || null;
 }
-function trnPastePreview(){
+function trnPasteDiff(r){   // what would change on the existing entry: null = new date, [] = already matches
+  const cur=trnPasteFind(r); if(!cur) return null;
+  const d=[], topic=(r.topic||'').trim();
+  if(r.type==='c'){ if(topic && topic!==(cur.title||'').trim()) d.push({ f:'topic', was:cur.title||'' }); return d; }
+  if(topic && topic!==(cur.topic||'').trim()) d.push({ f:'topic', was:cur.topic||'' });
+  if(r.type!==(cur.type||'t')) d.push({ f:'type', was:cur.type||'t' });
+  if(r.type!=='o'){
+    if((r.hasA1 && (r.a1||'')!==(cur.a1||'')) || (r.hasA2 && (r.a2||'')!==(cur.a2||''))) d.push({ f:'adv', was:[cur.a1,cur.a2].filter(Boolean).join(' & ') });
+    if(r.loc && r.loc!==(cur.location||'')) d.push({ f:'loc', was:cur.location||'' });
+  }
+  return d;
+}
+function trnPasteAction(r){ const d=trnPasteDiff(r); return d===null ? 'add' : (d.length ? 'update' : 'same'); }
+function trnPasteWas(d){   // plain words for what an Update replaces
+  return d.map(x=>{
+    if(x.f==='topic') return 'topic '+(x.was ? '"'+x.was+'"' : 'blank');
+    if(x.f==='type') return 'type '+((TRN_TYPES.find(t=>t[0]===x.was)||[])[1]||x.was);
+    if(x.f==='adv') return x.was ? 'advisors '+x.was : 'no advisors';
+    return x.was ? 'location '+x.was : 'no location';
+  }).join('; ');
+}
+function trnPasteCountText(){
+  const c={add:0,update:0,same:0}; (trnPasteRows||[]).forEach(r=>{ c[trnPasteAction(r)]++; });
+  return { c, text: c.add+' to add, '+c.update+' to update'+(c.same ? ', '+c.same+' already '+(c.same===1 ? 'matches' : 'match') : '')+'.' };
+}
+function trnPastePreview(ev){
+  trnPasteFromLink = (ev===true);
   const out=document.getElementById('trnPasteOut'); const text=(document.getElementById('trnPaste')||{}).value||'';
   const { rows, skipped } = trnPasteParse(text);
   trnPasteRows=rows;
   if(!rows.length){ out.innerHTML='<p class="trn-pv-skip">Nothing with a date was found. Each line needs a date first, then the topic (copied from the spreadsheet, or typed as 1/7/2027 and the topic).</p>'; return; }
   const typeOpts=v=>TRN_TYPES.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
   const fmt=d=>{ const p=trnParse(d); return p ? (p.m+'/'+p.day+'/'+p.y+' '+TRN_DOW[p.date.getDay()]) : d; };
-  const counts={add:0,update:0};
-  const body=rows.map((r,i)=>{ const act=trnPasteAction(r); counts[act]++; return `<div class="trn-pv-row" data-pv="${i}"><span>${escapeHtmlA(fmt(r.date))}</span><input class="trn-input" data-pvf="topic" value="${escapeHtmlA(r.topic)}"><select class="trn-sel" data-pvf="type">${typeOpts(r.type)}</select><span class="trn-pv-act ${act}">${act==='update'?'Update':'Add'}</span></div>`; }).join('');
-  out.innerHTML=`<div class="trn-pv"><div class="trn-pv-row h"><span>Date</span><span>Topic</span><span>Type</span><span></span></div>${body}</div>`+
-    (skipped.length?`<div class="trn-pv-skip">Skipped (no date): ${skipped.map(escapeHtmlA).join(' · ')}</div>`:'')+
-    `<div class="trn-pv-bar"><button class="trn-add" id="trnPasteApply" type="button">Add to schedule</button><span class="note">${counts.add} to add, ${counts.update} to update. Competitions go in as special dates; everything else as meetings with advisors blank.</span></div>`;
-  out.querySelectorAll('[data-pvf]').forEach(el=> el.addEventListener(el.tagName==='SELECT'?'change':'input', ()=>{ const i=+el.closest('[data-pv]').dataset.pv; trnPasteRows[i][el.dataset.pvf]=el.value; }));
-  document.getElementById('trnPasteApply').addEventListener('click', trnPasteApply);
+  let cards='', sames='';
+  rows.forEach((r,i)=>{
+    const d=trnPasteDiff(r); const act = d===null ? 'add' : (d.length ? 'update' : 'same');
+    const names=[r.hasA1?r.a1:'', r.hasA2?r.a2:''].filter(Boolean).join(' & ');
+    if(act==='same'){ sames+=`<div class="trn-pv-same"><span>${escapeHtmlA(fmt(r.date))}</span><span>${escapeHtmlA(r.topic)}${names && r.type!=='o' && r.type!=='c' ? ' &middot; '+escapeHtmlA(names) : ''}</span></div>`; return; }
+    const p=trnParse(r.date);
+    const offDay = p && (r.type==='t' || r.type==='o') && p.date.getDay()!==4;
+    const showAdv = r.type!=='c' && r.type!=='o' && (r.hasA1 || r.hasA2 || r.loc);
+    cards+=`<div class="trn-pv-item" data-pv="${i}">`+
+      `<div class="trn-pv-row"><span class="trn-pv-date">${escapeHtmlA(fmt(r.date))}</span><input class="trn-input" data-pvf="topic" value="${escapeHtmlA(r.topic)}"><select class="trn-sel" data-pvf="type">${typeOpts(r.type)}</select><span class="trn-pv-act ${act}" data-pvact>${act==='update'?'Update':'Add'}</span></div>`+
+      (showAdv ? `<div class="trn-pv-adv${r.loc?' loc':''}">`+
+        (r.hasA1 ? `<label><span>Advisor 1</span><input class="trn-input" data-pvf="a1" value="${escapeHtmlA(r.a1)}"></label>` : '')+
+        (r.hasA2 ? `<label><span>Advisor 2</span><input class="trn-input" data-pvf="a2" value="${escapeHtmlA(r.a2)}"></label>` : '')+
+        (r.loc ? `<label><span>Location</span><input class="trn-input" data-pvf="loc" value="${escapeHtmlA(r.loc)}"></label>` : '')+`</div>` : '')+
+      `<div class="trn-pv-was" data-pvwas${act==='update'?'':' style="display:none"'}>${act==='update' ? 'On the schedule now: '+escapeHtmlA(trnPasteWas(d)) : ''}</div>`+
+      (r.keepTopic ? `<div class="trn-pv-was">The topic is blank on the sheet, so the topic already on the schedule is kept.</div>` : '')+
+      (offDay ? `<div class="trn-pv-flag">${p.m}/${p.day}/${p.y} is a ${TRN_DOWF[p.date.getDay()]}, not a Thursday. Check the date.</div>` : '')+
+    `</div>`;
+  });
+  const ct=trnPasteCountText(), changes=ct.c.add+ct.c.update;
+  const bar = changes
+    ? `<div class="trn-pv-bar"><button class="trn-add trn-pv-apply" id="trnPasteApply" type="button">Add to schedule</button><span class="note" data-pvnote>${ct.text}</span></div>`
+    : `<p class="trn-pv-done">Everything here already matches the schedule. There is nothing to add.</p>`;
+  out.innerHTML=
+    (trnPasteFromLink ? `<p class="trn-pv-from">Schedule update from a link. Check the rows below, then tap Add to schedule.</p>` : '')+
+    bar+
+    (cards ? `<div class="trn-pv"><div class="trn-pv-row h"><span>Date</span><span>Topic</span><span>Type</span><span></span></div>${cards}</div>` : '')+
+    (skipped.length ? `<div class="trn-pv-skip">Skipped (no date): ${skipped.map(escapeHtmlA).join(' &middot; ')}</div>` : '')+
+    (sames ? `<details class="trn-pv-more"><summary>${ct.c.same} already ${ct.c.same===1?'matches':'match'} the schedule</summary>${sames}</details>` : '')+
+    (changes>3 ? `<div class="trn-pv-bar"><button class="trn-add trn-pv-apply" type="button">Add to schedule</button></div>` : '');
+  out.querySelectorAll('[data-pvf]').forEach(el=> el.addEventListener(el.tagName==='SELECT'?'change':'input', ()=>{
+    const item=el.closest('[data-pv]'), i=+item.dataset.pv, r=trnPasteRows[i]; if(!r) return;
+    r[el.dataset.pvf]=el.value;
+    if(el.dataset.pvf==='topic') r.keepTopic=false;
+    const d=trnPasteDiff(r), act = d===null ? 'add' : (d.length ? 'update' : 'same');   // keep this row's tag and the totals true while it is edited
+    const tag=item.querySelector('[data-pvact]'); tag.className='trn-pv-act '+act; tag.textContent = act==='add' ? 'Add' : (act==='update' ? 'Update' : 'No change');
+    const was=item.querySelector('[data-pvwas]'); was.style.display = act==='update' ? '' : 'none'; was.textContent = act==='update' ? 'On the schedule now: '+trnPasteWas(d) : '';
+    const note=out.querySelector('[data-pvnote]'); if(note) note.textContent=trnPasteCountText().text;
+  }));
+  out.querySelectorAll('.trn-pv-apply').forEach(b=> b.addEventListener('click', trnPasteApply));
 }
 function trnPasteApply(){
   const rows=trnPasteRows||[]; if(!rows.length) return;
   let added=0, updated=0;
   rows.forEach(r=>{
     const topic=(r.topic||'').trim(); if(!topic && r.type!=='o') return;
+    const act=trnPasteAction(r); if(act==='same') return;                                  // already matches: leave it alone
     if(r.type==='c'){
-      const f=trnData.featured.find(x=>x.date===r.date && x.type==='c');
+      const f=trnPasteFind(r);
       if(f){ f.title=topic; updated++; } else { trnData.featured.push({ date:r.date, type:'c', title:topic, desc:'' }); added++; }
       return;
     }
-    const m=trnData.meetings.find(x=>x.date===r.date);
-    if(m){ m.topic=topic||m.topic; m.type=r.type; updated++; }
-    else { trnData.meetings.push({ date:r.date, type:r.type, topic:topic||'No Meeting', location:trnData.meta.location||'', a1:'', a2:'' }); added++; }
+    const keep=r.type!=='o';                                                              // a No Meeting week carries no advisors or location
+    const a1=trnPasteName(r.a1), a2=trnPasteName(r.a2), loc=trnPasteName(r.loc);
+    const m=trnPasteFind(r);
+    if(m){
+      m.topic=topic||m.topic; m.type=r.type;
+      if(keep){ if(r.hasA1) m.a1=a1; if(r.hasA2) m.a2=a2; if(loc) m.location=loc; }       // names go on this meeting only, never into the Advisors list
+      updated++;
+    } else {
+      trnData.meetings.push({ date:r.date, type:r.type, topic:topic||'No Meeting', location:(keep && loc) || trnData.meta.location || '', a1:(keep && r.hasA1) ? a1 : '', a2:(keep && r.hasA2) ? a2 : '' });
+      added++;
+    }
   });
-  trnPasteRows=null;
+  const fromLink=trnPasteFromLink;
+  if(!added && !updated){ showToast('Nothing to change: these rows already match the schedule'); return; }
+  trnPasteRows=null; trnPasteFromLink=false;
+  if(fromLink) trnLinkClear();
   renderTraining(); trnSchedule();
   showToast('Schedule: '+added+' added, '+updated+' updated');
+  trnPasteDone([updated ? updated+' updated' : '', added ? added+' added' : ''].filter(Boolean).join(', '));
+}
+function trnPasteDone(what){   // a line that stays under the paste box until the save has really gone through
+  const say=(html,bad)=>{ const o=document.getElementById('trnPasteOut'); if(o) o.innerHTML='<p class="trn-pv-done'+(bad?' bad':'')+'">'+html+'</p>'; };
+  say('Saving: '+what+'...');
+  const t0=Date.now();
+  const tick=()=>{
+    if(!trnDirty){ say('Saved to the schedule: '+what+'. The Training page shows it now.'); return; }
+    if(!trnSaveTimer && Date.now()-t0>8000){
+      say('Not saved yet: '+what+'. Check your connection, then tap <button class="trn-add" id="trnPasteRetry" type="button">Save again</button>', true);
+      const b=document.getElementById('trnPasteRetry'); if(b) b.addEventListener('click', ()=>{ trnSchedule(); trnPasteDone(what); });
+      return;
+    }
+    setTimeout(tick, 200);
+  };
+  setTimeout(tick, 200);
+}
+
+/* ── Schedule link (Build v55) ──
+   /admin#sched=<base64url of UTF-8 text> carries the same lines the paste box takes. After the normal unlock it
+   opens the Training Hub, fills the box, and runs Preview. The text is only ever placed in the box and read by the
+   paste reader, and every value it shows is escaped. Nothing is saved until Add to schedule is tapped; the link is
+   then taken out of the address so a reload does not bring the preview back. */
+function trnLinkRead(){   // null = no schedule link in the address; '' = a link that could not be read
+  const m=(location.hash||'').match(/^#sched=(.*)$/);
+  if(!m) return null;
+  try{
+    let b=decodeURIComponent(m[1]).replace(/-/g,'+').replace(/_/g,'/');
+    if(!b || b.length>80000 || /[^A-Za-z0-9+/=]/.test(b)) return '';
+    while(b.length%4) b+='=';
+    const bin=atob(b), bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    return text.trim() ? text : '';
+  }catch(e){ return ''; }
+}
+function trnLinkClear(){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+async function trnLinkOpen(){
+  const text=trnLinkRead();
+  if(text===null) return;
+  if(TIER!=='full'){ showToast('Schedule links need the full advisor passcode'); return; }
+  if(!text){ trnLinkClear(); showToast('That schedule link could not be read'); return; }
+  await openTraining();
+  const box=document.getElementById('trnPaste'); if(!box) return;
+  box.value=text;
+  trnPastePreview(true);
+  const out=document.getElementById('trnPasteOut');   // start at the update itself, clear of the fixed header
+  if(out) window.scrollTo(0, Math.max(0, out.getBoundingClientRect().top + window.pageYOffset - 96));
 }
 
 function trnClean(t){
@@ -4814,6 +5003,10 @@ document.getElementById('raCadet').addEventListener('change', raCheckRule);
 document.getElementById('raOfficer').addEventListener('change', raCheckRule);
 document.getElementById('raDate').addEventListener('input', raCheckRule);
 window.addEventListener('beforeunload', ()=>{ if(dirty && saveTimer) flushSave(); if(catDirty && catSaveTimer) catFlush(); if(recSaveTimer) recFlush(); if(raSaveTimer) raFlush(); if(trnDirty && trnSaveTimer) trnFlush(); if(donSaveTimer) donFlush(); });
+
+// Build v55: a schedule link waits behind the lock, so say so there; and pick up a link that arrives while the console is open
+(function(){ if(trnLinkRead()){ const s=document.getElementById('lockSub'); if(s) s.textContent='Schedule update ready. Enter the advisor passcode to review it.'; } })();
+window.addEventListener('hashchange', ()=>{ if(document.getElementById('app').classList.contains('on')) trnLinkOpen().catch(()=>{}); });
 
 // auto-resume from an existing advisor session (admin-only)
 (function(){

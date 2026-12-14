@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- waivers.html | Build v8 | 11/12/26 | v8: the Permission for Medical Treatment is a parent's permission, so an adult cadet (18 or older) no longer needs it (Tony, 11/12/26). The finish screen's "Still needed on paper" list leaves it out when the code is for an adult cadet, which covers codes made before roster.js VERSION 40 stopped putting it on the list. A minor cadet's code is unchanged. Nothing else changed. Build v7 notes: v7: (1) wherever a form asks for a home address it is now four required boxes: street, city, state (starts at TX; a full state name is accepted and shortened), and ZIP (5 digits, or ZIP+4). Families were typing only a house number and street. A whole address typed in the first box in the street, city, ST ZIP shape is spread over the boxes. The record and the PDFs still carry one line, "123 Main St, Richardson, TX 75081", built by wv.js joinAddress, which also takes a repeated city, state or ZIP off the end of the street box and gives lower-case words a capital. An address saved on this phone by an earlier build is split back into the boxes when it has that shape, otherwise it lands in the street box with the rest left to fill. (2) Phone numbers are saved and printed as 972-555-0101 however they were typed (wv.js fmtPhone), and the box shows that format when the signer leaves it. (3) cache-buster wv.js?v=6 (wv.js Build v6: the medical consent is for cadets under 18 only, and the PSC Agreement can ride in an event packet). Build v6 notes: v6: a parent's typed name is saved and printed with each word capitalized (wv.js capName: "tst testparent" becomes "Tst Testparent", "JOHN SMITH" becomes "John Smith", "McDonald" stays), so the signing record, the status lines, the PDFs, and anything that reaches Cadet Records carry it that way however it was typed. Cache-buster wv.js?v=5. Build v5 notes: v5, from Tony's live test of the Garland event: (1) the second-parent question no longer names the Photo and Simunitions forms; it reads "A second signature is required only when the cadet's parents are divorced or unmarried with shared rights..." for every code. (2) "Your copy" PDFs now carry every signature made on this phone during the visit for that cadet, not just the current signer's: when the cadet and a parent sign back to back on one phone, the second one's copy shows both (the Garland form with the parent or guardian block under the cadet's lines). Records are kept per cadet, form, and signer for the visit (S.allRecs); the button says how many signatures the copy carries. Signatures made on another phone cannot be included (they are sealed to the advisors), so the note says so; the advisors' PDF on /admin always has everything. (3) The finish screen's "Sign for another cadet" button is gone; Back to the list returns to the who-signs list for the code, which on an event code still has Different cadet. Build v4 notes: v4: event packets. An event code (one shared code per special event, made on /admin) opens an event screen: title, date, location, and the list of cadets on the event; the family picks the cadet and then the usual who / name / form / done flow runs for that cadet with the forms in that cadet's packet (wv.js eventCadetInvite). Signers register with the cadet's name (reg.cadet) under the one event node, and the status only counts signers of the picked cadet. Parent options now appear whenever a form in the packet needs a parent, so the medical consent (a parent signs for every cadet under 21) works for an 18 to 20 year old cadet too. New form fields: a second phone number (optional) and the allergies / medical problems / medications box (required; type None if there are none); the activity and date blanks fill from the event. The allergies text is never kept in this phone's storage. Own-copy PDFs for the Garland ISD waiver and the medical consent. Different cadet / Sign for another cadet buttons. Cache-buster wv.js?v=4. Build v3 notes: v3: every parent or guardian of a minor cadet is asked which Release of Liability applies (married parents or a single guardian, or divorced parents) on the name screen, required before continuing while that paper form is still missing; the answer is stored on their signing record (meta.liab, next to the second-parent answer) so the advisors and sergeants see which paper version the family needs. The finish screen starts from that answer, and tapping the other version there updates it. Phone number and home address are required wherever a form asks for them (cadet and parent); only email stays optional. Cache-buster wv.js?v=3. Build v2 notes: v2: picking who you are now starts that person clean: the signature, the electronic-signing consent, and the session's signed-forms list are reset, so a cadet who signs first and a parent who signs next on the same phone never share a signature (Tony caught the cadet's typed signature prefilled on the parent's form, 10/28/26). Build v1 notes: New page: online signing of the cadet waivers (rpdcadets.com/waivers). A parent or cadet enters the 8-character code an advisor or sergeant generated, picks who they are (cadet, parent or guardian, other parent or guardian), reads each form in full, agrees to sign electronically once, draws or types a signature once and applies it per form, and each form saves the moment it is signed. Which forms and which signatures are needed comes from wv.js (PSC Agreement, Photo and Video Release, Simunitions; adult cadets sign alone, minors need a parent, the Photo and Simunitions forms need the other parent only when the first parent says so or the other parent asks to sign). Everything written is encrypted: status stubs under the code-derived key, the signed records sealed to the reference public key so only the full advisor passcode opens them. This page deliberately does NOT load roster.js (its seed carries cadet names). Download a copy builds the signer's own PDF from the official form with pdf-lib. -->
+<!-- waivers.html | Build v9 | 12/14/26 | v9: the cadet list on an event code shows who is done (Tony, 12/14/26: a label of completed or incomplete on each name, on this event and every future one). Each name carries Complete or Incomplete; an Incomplete name says who still has to sign and which forms are left; a line above the list counts the cadets who are complete. A cadet is complete when every form in the packet is fully signed online or was marked as signed on paper on /admin or /sgt, the same rule as the tally on the event card (wv.js eventProgress). The check runs every time the list opens: the event is read again (paper marks, packet changes) and so are the signatures; the names show at once and the labels fill in when the check lands, and if the check cannot be made the list works as before, without labels. A form marked as signed on paper reads Turned in on paper on the cadet's form list and is not offered for signing. The signatures are read once for the list and reused for the name tapped right after it. Nothing changes on a cadet's own code. Cache-buster wv.js?v=7. Build v8 notes: v8: the Permission for Medical Treatment is a parent's permission, so an adult cadet (18 or older) no longer needs it (Tony, 11/12/26). The finish screen's "Still needed on paper" list leaves it out when the code is for an adult cadet, which covers codes made before roster.js VERSION 40 stopped putting it on the list. A minor cadet's code is unchanged. Nothing else changed. Build v7 notes: v7: (1) wherever a form asks for a home address it is now four required boxes: street, city, state (starts at TX; a full state name is accepted and shortened), and ZIP (5 digits, or ZIP+4). Families were typing only a house number and street. A whole address typed in the first box in the street, city, ST ZIP shape is spread over the boxes. The record and the PDFs still carry one line, "123 Main St, Richardson, TX 75081", built by wv.js joinAddress, which also takes a repeated city, state or ZIP off the end of the street box and gives lower-case words a capital. An address saved on this phone by an earlier build is split back into the boxes when it has that shape, otherwise it lands in the street box with the rest left to fill. (2) Phone numbers are saved and printed as 972-555-0101 however they were typed (wv.js fmtPhone), and the box shows that format when the signer leaves it. (3) cache-buster wv.js?v=6 (wv.js Build v6: the medical consent is for cadets under 18 only, and the PSC Agreement can ride in an event packet). Build v6 notes: v6: a parent's typed name is saved and printed with each word capitalized (wv.js capName: "tst testparent" becomes "Tst Testparent", "JOHN SMITH" becomes "John Smith", "McDonald" stays), so the signing record, the status lines, the PDFs, and anything that reaches Cadet Records carry it that way however it was typed. Cache-buster wv.js?v=5. Build v5 notes: v5, from Tony's live test of the Garland event: (1) the second-parent question no longer names the Photo and Simunitions forms; it reads "A second signature is required only when the cadet's parents are divorced or unmarried with shared rights..." for every code. (2) "Your copy" PDFs now carry every signature made on this phone during the visit for that cadet, not just the current signer's: when the cadet and a parent sign back to back on one phone, the second one's copy shows both (the Garland form with the parent or guardian block under the cadet's lines). Records are kept per cadet, form, and signer for the visit (S.allRecs); the button says how many signatures the copy carries. Signatures made on another phone cannot be included (they are sealed to the advisors), so the note says so; the advisors' PDF on /admin always has everything. (3) The finish screen's "Sign for another cadet" button is gone; Back to the list returns to the who-signs list for the code, which on an event code still has Different cadet. Build v4 notes: v4: event packets. An event code (one shared code per special event, made on /admin) opens an event screen: title, date, location, and the list of cadets on the event; the family picks the cadet and then the usual who / name / form / done flow runs for that cadet with the forms in that cadet's packet (wv.js eventCadetInvite). Signers register with the cadet's name (reg.cadet) under the one event node, and the status only counts signers of the picked cadet. Parent options now appear whenever a form in the packet needs a parent, so the medical consent (a parent signs for every cadet under 21) works for an 18 to 20 year old cadet too. New form fields: a second phone number (optional) and the allergies / medical problems / medications box (required; type None if there are none); the activity and date blanks fill from the event. The allergies text is never kept in this phone's storage. Own-copy PDFs for the Garland ISD waiver and the medical consent. Different cadet / Sign for another cadet buttons. Cache-buster wv.js?v=4. Build v3 notes: v3: every parent or guardian of a minor cadet is asked which Release of Liability applies (married parents or a single guardian, or divorced parents) on the name screen, required before continuing while that paper form is still missing; the answer is stored on their signing record (meta.liab, next to the second-parent answer) so the advisors and sergeants see which paper version the family needs. The finish screen starts from that answer, and tapping the other version there updates it. Phone number and home address are required wherever a form asks for them (cadet and parent); only email stays optional. Cache-buster wv.js?v=3. Build v2 notes: v2: picking who you are now starts that person clean: the signature, the electronic-signing consent, and the session's signed-forms list are reset, so a cadet who signs first and a parent who signs next on the same phone never share a signature (Tony caught the cadet's typed signature prefilled on the parent's form, 10/28/26). Build v1 notes: New page: online signing of the cadet waivers (rpdcadets.com/waivers). A parent or cadet enters the 8-character code an advisor or sergeant generated, picks who they are (cadet, parent or guardian, other parent or guardian), reads each form in full, agrees to sign electronically once, draws or types a signature once and applies it per form, and each form saves the moment it is signed. Which forms and which signatures are needed comes from wv.js (PSC Agreement, Photo and Video Release, Simunitions; adult cadets sign alone, minors need a parent, the Photo and Simunitions forms need the other parent only when the first parent says so or the other parent asks to sign). Everything written is encrypted: status stubs under the code-derived key, the signed records sealed to the reference public key so only the full advisor passcode opens them. This page deliberately does NOT load roster.js (its seed carries cadet names). Download a copy builds the signer's own PDF from the official form with pdf-lib. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="wv.js?v=6"></script>
+<script src="wv.js?v=7"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--navy:#1a2744;--navy-deep:#0f1a30;--red:#c0392b;--red-glow:#e74c3c;--gold:#d4a952;--gold-light:#f0d68a;--green:#27ae60;--white:#fff;--text-muted:#8899b0;--card-bg:rgba(255,255,255,0.025);--card-border:rgba(255,255,255,0.06);--input-bg:rgba(255,255,255,0.04);--input-border:rgba(255,255,255,0.1);--input-focus:rgba(192,57,43,0.4)}
@@ -72,6 +72,13 @@ textarea.t.miss{border-color:rgba(231,76,60,0.7)}
 .ev-line{font-size:13.5px;color:#b6c2d4;margin-top:10px;line-height:1.5}
 .ev-line b{color:#fff}
 #evFind{margin-bottom:10px}
+/* Build v9: who is complete on an event's cadet list */
+.ev-count{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-light);min-height:20px;margin:0 0 12px}
+.ev-count.all{color:#8fe3b3}
+.role .ev-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.role .ev-name{min-width:0;overflow-wrap:anywhere}
+.ev-pill{flex:none;margin-top:2px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;border-radius:20px;padding:3px 9px;border:1px solid rgba(212,169,82,0.55);color:var(--gold-light)}
+.ev-pill.ok{border-color:rgba(39,174,96,0.55);color:#8fe3b3}
 .progress{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
 .doc{background:#fff;color:#1b1f27;border-radius:12px;padding:18px 16px;font-family:Georgia,'Times New Roman',serif;font-size:14.5px;line-height:1.6;max-height:46vh;overflow:auto;margin:10px 0 4px;border:1px solid rgba(0,0,0,0.1)}
 .doc h4{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#1a2744;margin:14px 0 6px}
@@ -136,6 +143,7 @@ textarea.t.miss{border-color:rgba(231,76,60,0.7)}
     <div class="ev-head"><div class="who-l">Event waivers</div><div class="ev-title" id="evTitle"></div><div class="ev-sub" id="evSub"></div></div>
     <h2>Which cadet are you signing for?</h2>
     <p class="lead">Pick the cadet. The cadet and a parent or guardian each sign from their own phone with this same code, or back to back on one phone.</p>
+    <div class="ev-count" id="evCount" aria-live="polite"></div>
     <input type="text" class="t" id="evFind" placeholder="Type a name to find it" autocomplete="off">
     <div class="roles" id="evCadets"></div>
     <div class="err" id="evErr" role="alert"></div>
@@ -226,11 +234,11 @@ textarea.t.miss{border-color:rgba(231,76,60,0.7)}
   <!-- busy -->
   <div class="card" id="cBusy"><div class="spin"></div><p class="lead center" id="busyTxt">One moment</p></div>
 
-  <div class="foot">Richardson Police Department Public Safety Cadets<br>200 N. Greenville Ave, Richardson, TX 75081 &nbsp;|&nbsp; (972) 744-4801<br><span style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase">Build v8</span></div>
+  <div class="foot">Richardson Police Department Public Safety Cadets<br>200 N. Greenville Ave, Richardson, TX 75081 &nbsp;|&nbsp; (972) 744-4801<br><span style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase">Build v9</span></div>
 </div>
 
 <script>
-console.log('[waivers] Build v8');
+console.log('[waivers] Build v9');
 /* Same Firebase project as the rest of the site. This page deliberately does NOT load roster.js. */
 const firebaseConfig = {
   apiKey:            "AIzaSyDV0vuyGg7gpPXJd2jRqZtUTeKiP3yPxhU",
@@ -258,6 +266,7 @@ function addrBoxes(f){
   return p || { street:f.address||'', city:'', state:'TX', zip:'' };
 }
 S.allRecs = {};   // Build v5: every record signed on this phone during the visit, keyed cadet|form|slot, so a copy can carry both the cadet's and the parent's signatures
+S.prog = null; S.packet = null; S.paperForms = [];   // Build v9: who is complete on the event (wv.js eventProgress); the picked cadet's whole packet and its forms marked as signed on paper
 const recKey = (cadet, k, slot) => W.normName(cadet)+'|'+k+'|'+slot;
 function recsFor(cadet, k){ const out={}; Object.keys(S.allRecs).forEach(key=>{ const [c,f,slot]=key.split('|'); if(c===W.normName(cadet) && f===k) out[slot]=S.allRecs[key]; }); return out; }
 
@@ -284,48 +293,118 @@ async function enter(){
     if(!inv || !inv.blob){ throw new Error('nf'); }
     let obj; try{ obj = JSON.parse(await W.keyDecrypt(inv.blob, d.key)); }catch(e){ throw new Error('nf'); }
     if(inv.exp && Date.now() > inv.exp) throw new Error('exp');
-    if(S.id!==d.id) S.allRecs={};   // Build v5: a different code starts a new visit
+    if(S.id!==d.id){ S.allRecs={}; S.prog=null; }   // Build v5: a different code starts a new visit (v9: and its own labels)
     S.code=code; S.id=d.id; S.key=d.key;
     try{ location.hash = W.formatCode(code); }catch(e){}
-    if(obj.kind==='event'){ S.event=obj; S.invite=null; S.cadet=''; S.signers=[]; S.st=null; renderEvent(); }   // Build v4: one shared code for a trip or training event
-    else { S.event=null; S.cadet=''; S.invite=obj; await loadStatus(); renderWho(); }
+    if(obj.kind==='event'){ S.event=obj; S.invite=null; S.cadet=''; S.signers=[]; S.st=null; renderEvent(true); }   // Build v4: one shared code for a trip or training event (v9: true = the event was just read)
+    else { S.event=null; S.cadet=''; S.packet=null; S.paperForms=[]; S.invite=obj; await loadStatus(); renderWho(); }
   }catch(e){
     show('cEnter');
     err.textContent = e.message==='nf' ? 'That code did not open anything. Check it with the advisor or sergeant who gave it to you.' : (e.message==='exp' ? 'That code has expired. Ask the advisor or sergeant for a new one.' : 'Could not reach the server. Check your connection and try again.');
   }
   $('enterBtn').disabled = false;
 }
-async function loadStatus(){
-  const snap = await db.ref(ROOT+'/wvSigs/'+S.id).once('value');
-  const raw = snap.exists() ? snap.val() : {};
+/* Build v9: the signatures under a code are read in one piece, and the same read serves the cadet list and the status
+   behind a name. A recent read, or one still on its way, is reused when the caller allows it (maxAge, in milliseconds), so
+   opening the list and tapping a name costs one download. Every step that follows a write asks for a fresh read. */
+let sigCache = { id:'', at:0, raw:null, p:null };
+function readSigs(maxAge){
+  const id=S.id;
+  if(maxAge && sigCache.id===id){
+    if(sigCache.p) return sigCache.p;
+    if(sigCache.raw && Date.now()-sigCache.at < maxAge) return Promise.resolve(sigCache.raw);
+  }
+  const p = db.ref(ROOT+'/wvSigs/'+id).once('value').then(snap=>{
+    const raw = snap.exists() ? snap.val() : {};
+    if(sigCache.p===p) sigCache = { id, at:Date.now(), raw, p:null };
+    return raw;
+  }, e=>{ if(sigCache.p===p) sigCache.p=null; throw e; });
+  sigCache = { id, at:(sigCache.id===id ? sigCache.at : 0), raw:(sigCache.id===id ? sigCache.raw : null), p };
+  return p;
+}
+async function loadStatus(maxAge){
+  const raw = await readSigs(maxAge||0);
   const all = await W.decodeSigs(raw, S.key);
   S.signers = S.event ? all.filter(x=>W.normName(x.cadet)===W.normName(S.cadet)) : all;   // Build v4: an event node holds every cadet's signers
   S.st = W.status(S.invite, S.signers);
 }
-/* ── 1b. event code: pick the cadet (Build v4) ── */
-function renderEvent(){
-  const ev=S.event;
-  $('evTitle').textContent = ev.title || 'Event';
-  $('evSub').textContent = [W.fmtIsoLong(ev.date), ev.location].filter(Boolean).join(' · ');
+/* ── 1b. event code: pick the cadet (Build v4; Build v9: who is complete) ── */
+/* Build v9: every name on the list says Complete or Incomplete, and a line above the list counts the cadets who are
+   complete. Each time the list opens the event is read again (a paper mark or a packet change made on /admin or /sgt) and
+   so are the signatures; wv.js eventProgress works out who is done by the same rule as the tally on the event card. The
+   names show at once and the labels fill in when the check lands. If the check cannot be made, or wv.js is an older copy,
+   the list works as it did, without labels. */
+let evSeq = 0, evNote = '';
+function renderEvent(justRead){
+  evHead();
   $('evFind').value='';
   renderEventList('');
   $('evErr').textContent='';
   show('cEvent');
+  refreshEvent(justRead);
 }
+function evHead(){
+  const ev=S.event;
+  $('evTitle').textContent = ev.title || 'Event';
+  $('evSub').textContent = [W.fmtIsoLong(ev.date), ev.location].filter(Boolean).join(' · ');
+}
+function joinRoles(list){ const a=list.map(W.roleLabel); return a.length<3 ? a.join(' and ') : a.slice(0,-1).join(', ')+', and '+a[a.length-1]; }
 function renderEventList(q){
   const list=(S.event.cadets||[]).filter(c=>c && c.name).slice().sort((a,b)=>a.name.localeCompare(b.name));
   const qq=W.normName(q);
   const shown=list.filter(c=>!qq || W.normName(c.name).includes(qq));
-  $('evCadets').innerHTML = shown.length ? shown.map(c=>`<button type="button" class="role" data-ev-cadet="${esc(c.name)}">${esc(c.name)}<small>${(c.forms||[]).length ? (c.forms||[]).filter(k=>W.FORMS[k]).map(k=>W.FORMS[k].short).join(', ') : 'Nothing to sign'}</small></button>`).join('') : '<p class="fine" style="margin:0">No cadet by that name is on this event. Check the spelling, or ask the advisor to add the cadet.</p>';
+  const P=S.prog;
+  const cnt=$('evCount'); cnt.textContent = P ? (P.done+' of '+P.total+' complete') : evNote; cnt.classList.toggle('all', !!(P && P.total && P.done===P.total));
+  $('evCadets').innerHTML = shown.length ? shown.map(c=>{
+    const p = P && P.cadets[c.name];
+    if(!p) return `<button type="button" class="role" data-ev-cadet="${esc(c.name)}">${esc(c.name)}<small>${(c.forms||[]).length ? (c.forms||[]).filter(k=>W.FORMS[k]).map(k=>W.FORMS[k].short).join(', ') : 'Nothing to sign'}</small></button>`;
+    const line = p.done ? (p.forms.length ? 'All forms complete' : 'Nothing to sign') : 'Waiting on '+joinRoles(p.waiting)+': '+p.left.map(k=>W.FORMS[k].short).join(', ');
+    return `<button type="button" class="role" data-ev-cadet="${esc(c.name)}"><span class="ev-top"><span class="ev-name">${esc(c.name)}</span><span class="ev-pill${p.done?' ok':''}">${p.done?'Complete':'Incomplete'}</span></span><small>${esc(line)}</small></button>`;
+  }).join('') : '<p class="fine" style="margin:0">No cadet by that name is on this event. Check the spelling, or ask the advisor to add the cadet.</p>';
   $('evCadets').querySelectorAll('[data-ev-cadet]').forEach(b=>b.addEventListener('click', ()=>pickCadet(b.dataset.evCadet)));
+}
+async function refreshEvent(justRead){
+  if(typeof W.eventProgress!=='function') return;   // an older wv.js: no labels
+  const seq=++evSeq, id=S.id, key=S.key;
+  const live = () => seq===evSeq && S.id===id && !!S.event;
+  if(!S.prog){ evNote='Checking who has signed'; renderEventList($('evFind').value); }
+  try{
+    if(!justRead){
+      const snap = await db.ref(ROOT+'/wvInvites/'+id).once('value');
+      if(!live()) return;
+      const inv = snap.exists() ? snap.val() : null;
+      if(inv && inv.exp && Date.now() > inv.exp){
+        if($('cEvent').classList.contains('on')){ S.event=null; S.prog=null; show('cEnter'); $('enterErr').textContent='That code has expired. Ask the advisor or sergeant for a new one.'; }
+        return;
+      }
+      if(inv && inv.blob){ let obj=null; try{ obj=JSON.parse(await W.keyDecrypt(inv.blob, key)); }catch(e){} if(!live()) return; if(obj && obj.kind==='event') S.event=obj; }
+    }
+    const signers = await W.decodeSigs(await readSigs(15000), key);
+    if(!live()) return;
+    S.prog = W.eventProgress(S.event, signers); evNote='';
+  }catch(e){
+    if(!live()) return;
+    S.prog=null; evNote='Could not check who has signed. The list still works.';
+  }
+  evHead(); renderEventList($('evFind').value);
+}
+// Build v9: the picked cadet's packet. The forms marked as signed on paper are set aside (S.paperForms): they show on the
+// form list as turned in on paper and are never offered for signing, so the invite the signing flow works from holds only
+// the forms still signed online.
+function setCadetInvite(c){
+  const inv = W.eventCadetInvite(S.event, c);
+  S.packet = inv.forms.slice();
+  S.paperForms = (inv.onPaper||[]).filter(k=>inv.forms.includes(k));
+  inv.forms = inv.forms.filter(k=>!S.paperForms.includes(k));
+  S.invite = inv;
 }
 $('evFind').addEventListener('input', e=>renderEventList(e.target.value));
 async function pickCadet(name){
   const c=(S.event.cadets||[]).find(x=>x && x.name===name); if(!c) return;
-  S.cadet=c.name; S.invite=W.eventCadetInvite(S.event, c);
+  S.cadet=c.name; setCadetInvite(c);
   S.role=''; S.slot=''; S.name=''; S.token=''; S.fields=blankFields(); S.sig=''; S.sigMode=''; S.consentAt=0; S.signedNow=[]; S.records={};
   busy('Opening');
-  try{ await loadStatus(); renderWho(); }
+  try{ await loadStatus(60000); renderWho(); }   // Build v9: the read the list made is reused (the signing steps that follow read fresh)
   catch(e){ show('cEvent'); $('evErr').textContent='Could not reach the server. Check your connection and try again.'; }
 }
 $('whoOther').addEventListener('click', ()=>{ if(S.event) renderEvent(); });
@@ -341,8 +420,11 @@ function mySlot(){
   return '';
 }
 function formRows(host, mineSlot){
-  host.innerHTML = Object.keys(S.st.forms).map(k=>{
-    const f=S.st.forms[k];
+  // Build v9: on an event code the rows follow the cadet's whole packet, and a form marked as signed on paper says so
+  const keys = (S.event && S.packet) ? S.packet : Object.keys(S.st.forms);
+  host.innerHTML = keys.map(k=>{
+    if(S.event && S.paperForms.includes(k)) return `<div class="st-row ok"><span class="n">${esc(W.FORMS[k].title)}</span><span class="s">Turned in on paper</span></div>`;
+    const f=S.st.forms[k]; if(!f) return '';
     const mine = mineSlot && f.needed.includes(mineSlot) && !f.signed[mineSlot];
     let s;
     if(f.complete) s = 'Signed '+W.fmtDate(f.at)+(f.by.length?' by '+esc(f.by.join(', ')):'');
@@ -357,7 +439,8 @@ function renderWho(){
   // Build v4: which roles the packet needs decides the wording and the buttons (an adult cadet's medical consent is still signed by a parent)
   const needsCadet = Object.keys(st.forms).some(k=>st.forms[k].needed.includes('cadet'));
   const needsParent = Object.keys(st.forms).some(k=>st.forms[k].needed.includes('parent1'));
-  $('whoSub').textContent = inv.adult ? (needsParent ? (needsCadet ? 'Adult cadet: signs for themselves; a parent or guardian signs the medical consent.' : 'A parent or guardian signs the medical consent for this cadet.') : 'Adult cadet: signs for themselves.') : 'Minor cadet: a parent or guardian signs with the cadet.';
+  const allPaper = !!(S.event && S.paperForms.length && !Object.keys(st.forms).length);   // Build v9: every form in the packet was turned in on paper
+  $('whoSub').textContent = allPaper ? 'Every form for this cadet was turned in on paper. Nothing to sign here.' : (inv.adult ? (needsParent ? (needsCadet ? 'Adult cadet: signs for themselves; a parent or guardian signs the medical consent.' : 'A parent or guardian signs the medical consent for this cadet.') : 'Adult cadet: signs for themselves.') : 'Minor cadet: a parent or guardian signs with the cadet.');
   if(S.event){ $('whoEvent').innerHTML = '<b>'+esc(S.event.title||'Event')+'</b><br>'+esc([W.fmtIsoLong(S.event.date), S.event.location].filter(Boolean).join(' · ')); $('whoEvent').style.display='block'; $('whoEvBtns').style.display='flex'; }
   else { $('whoEvent').style.display='none'; $('whoEvBtns').style.display='none'; }
   formRows($('whoForms'), '');

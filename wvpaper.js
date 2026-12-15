@@ -1,4 +1,4 @@
-/* wvpaper.js  |  Build v3  |  updated 2026-12-14  |  v3: Add a scan is always in sight, and the form picker works on an event (Tony, 12/14/26: "I saw date signed and marked received but I didn't see add a scan so I closed out. Maybe put add a scan at the bottom as an option"; and from the Garland event: "I can only pick the first file Garland ISD. I need to be able to pick a different file"). (1) The Copies on file block shows on a form that is not on file yet. On the main tracker its button reads Mark filed and add a scan (Mark received and add a scan for a sergeant): it runs the open dialog's own mark through host.markFirst, with that dialog's checks, and opens the upload once the form is on file. On an event it reads Add a scan, and the upload marks the form received on paper when it saves (ctx.mark from wv.js Build v9, through RPDWv.panel.events.paper). (2) Combined file is offered from an event cell too and lists that cadet's forms on the event; a form not marked yet can be chosen and is marked received on paper with its date signed, before its scan is stored, so a failed save leaves it marked with Scan needed and never a scan with no mark. A form signed online in full only gets the extra copy. A main form the cadet does not need on the event follows its own tracker cell. Nothing stored changes shape. Build v2 notes (12/14/26): v2: one file that holds several of a cadet's forms (Tony, 12/14/26: "I currently have a PDF for some cadets with all the paper forms filled combined into one file"). (1) The upload dialog opened from a main Waiver Tracker cell has two settings, One form and Combined file (Tony's word for it). With Combined file the file is picked once, a form is chosen under each page (or the page is left out), every form gets its own date signed, and one Save stores one scan per form, each exactly as a single upload stores it. A form takes pages only where its own cell offers Add a scan (so not one that is still Missing), a saved form leaves the dialog with its pages so a second try after a failed save cannot store it twice, and the 12-page limit stays (Tony: 12 is the most his files run). (2) With One form, a file of more than 2 pages gets a line pointing at the other setting, and saving more than 4 pages under one main form asks first. (3) Date boxes: a browser on a computer takes a typed two-digit year as the year 26, and the tracker then shows 12/01/26 either way; when a waiver date box on these pages loses focus with such a year it becomes 20YY, and a year from 100 to 1999 is emptied with a note (the boxes are listed under COUPLING). Nothing stored changes shape. Build v1 notes (12/14/26): Paper waivers on /admin and /sgt: scanned copies, the list of every copy on file, and the upload dialog (Tony, 12/14/26). Loaded after roster.js and wv.js by admin.html and sgt.html only; the signing page (/waivers) never loads it.
+/* wvpaper.js  |  Build v4  |  updated 2026-12-14  |  v4: Combined file on the main Waiver Tracker takes a form that still says Missing (Tony, 12/14/26: asked whether Save in Combined file should mark the Missing forms too, "Yes"). Until now such a form was listed as "not on file yet" and could not be chosen, so it had to be marked in its own box first. Now it can be chosen, and Save marks it filed (received, for a sergeant) with the date signed entered for it, before its scan is stored, so a failed save leaves it marked with Scan needed and never a scan with no mark. The page does the marking through host.markForm (admin.html Build v65, sgt.html Build v33), which writes the same entry as its own Mark filed or Mark received; the Release of Liability asks which version was turned in (host.liabChoices; one choice, or the version the family chose online, is preselected). A form flagged Re-sign at 18 takes its pages as before, and its date signed moves to the later date, which clears the flag for every form but the Release of Liability (that flag goes by the version). So (Tony, 12/14/26: "Build the liability and we'll push") a Release of Liability on Re-sign at 18 gets its own picker in the row: Adult marks it filed as the adult release, with the earlier entry kept under it; An older copy only saves the scan and leaves the flag. Nothing is chosen for it ahead of time. On a page without host.markForm (an older page still open) nothing changes. The event picker is as it was. The tracker keeps every date signed (Tony, 12/14/26: "Keep the older date as well so we don't get confused on when things were signed if we need to go backwards"): when a scan with a later date signed moves the date on a tracker entry, the older date stays on the entry in sWas (earlier dates signed, oldest first), where it used to be written over; the pages do the same when they mark a form over an entry (wvEarlier). The Copies on file block of a main form lists each earlier date that has no scan of its own. A date with a year before 2000 is a typing slip and is not kept. The one new thing stored is that optional sWas list on a tracker entry. Build v3 notes: v3: Add a scan is always in sight, and the form picker works on an event (Tony, 12/14/26: "I saw date signed and marked received but I didn't see add a scan so I closed out. Maybe put add a scan at the bottom as an option"; and from the Garland event: "I can only pick the first file Garland ISD. I need to be able to pick a different file"). (1) The Copies on file block shows on a form that is not on file yet. On the main tracker its button reads Mark filed and add a scan (Mark received and add a scan for a sergeant): it runs the open dialog's own mark through host.markFirst, with that dialog's checks, and opens the upload once the form is on file. On an event it reads Add a scan, and the upload marks the form received on paper when it saves (ctx.mark from wv.js Build v9, through RPDWv.panel.events.paper). (2) Combined file is offered from an event cell too and lists that cadet's forms on the event; a form not marked yet can be chosen and is marked received on paper with its date signed, before its scan is stored, so a failed save leaves it marked with Scan needed and never a scan with no mark. A form signed online in full only gets the extra copy. A main form the cadet does not need on the event follows its own tracker cell. Nothing stored changes shape. Build v2 notes (12/14/26): v2: one file that holds several of a cadet's forms (Tony, 12/14/26: "I currently have a PDF for some cadets with all the paper forms filled combined into one file"). (1) The upload dialog opened from a main Waiver Tracker cell has two settings, One form and Combined file (Tony's word for it). With Combined file the file is picked once, a form is chosen under each page (or the page is left out), every form gets its own date signed, and one Save stores one scan per form, each exactly as a single upload stores it. A form takes pages only where its own cell offers Add a scan (so not one that is still Missing), a saved form leaves the dialog with its pages so a second try after a failed save cannot store it twice, and the 12-page limit stays (Tony: 12 is the most his files run). (2) With One form, a file of more than 2 pages gets a line pointing at the other setting, and saving more than 4 pages under one main form asks first. (3) Date boxes: a browser on a computer takes a typed two-digit year as the year 26, and the tracker then shows 12/01/26 either way; when a waiver date box on these pages loses focus with such a year it becomes 20YY, and a year from 100 to 1999 is emptied with a note (the boxes are listed under COUPLING). Nothing stored changes shape. Build v1 notes (12/14/26): Paper waivers on /admin and /sgt: scanned copies, the list of every copy on file, and the upload dialog (Tony, 12/14/26). Loaded after roster.js and wv.js by admin.html and sgt.html only; the signing page (/waivers) never loads it.
    What it holds:
      1. The scan list (RPDRoster.esign.scanIdxGet, node roster/wvScanIdx): which scanned copies exist for each cadet and form.
      2. The "Copies on file" block shown in a tracker cell dialog and in an event cell dialog: every online copy (from wv.js)
@@ -20,7 +20,7 @@
    wveCloses (new event form) belong to wv.js. */
 (function (global) {
   'use strict';
-  const BUILD = 3;
+  const BUILD = 4;
   const PDFJS = '/vendor/pdfjs-3.11.174/';
   const PDFLIB = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
   const LONG_SIDE = 2200;          // pixels on the long side of a saved page (11 in at 200 dpi)
@@ -108,6 +108,10 @@
     scans.forEach(sc => {
       const bits = [plural(Number(sc.pages) || 1, 'page'), mb(sc.bytes), 'saved ' + fmtMs(sc.at) + (sc.by ? ' by ' + sc.by : '')];
       rows.push(`<div class="wvp-row"><span class="wvp-t"><b>Paper, signed ${esc(fmtIso(sc.sAt) || 'date not recorded')}</b><span class="wvp-sub">${esc(bits.join(' · '))}</span></span>${admin ? `<button type="button" class="wvp-btn" data-wvp-act="pdf" data-wvp-id="${esc(sc.id)}">PDF</button><button type="button" class="wvp-btn danger" data-wvp-act="remove" data-wvp-id="${esc(sc.id)}">Remove</button>` : ''}</div>`);
+    });
+    // v4: every earlier date signed the tracker holds for this form's paper; one with a scan of that date is already listed above
+    if (!ctx.ev && isTrackerKey(ctx.key)) earlierDates(ctx.name, ctx.key).filter(d => !scans.some(sc => sc.sAt === d)).reverse().forEach(d => {
+      rows.push(`<div class="wvp-row"><span class="wvp-t"><b>Paper, signed ${esc(fmtIso(d))}</b><span class="wvp-sub">An earlier date signed for this form. No scan of that one is saved.</span></span></div>`);
     });
     let note = '';
     if (!S.idx) note = `<div class="wvp-note">${S.err ? 'Could not read the list of scans right now.' : 'Reading the list of scans.'}</div>`;
@@ -325,6 +329,9 @@
     if (m === 'wvp:pdflib') return 'The PDF builder did not load. Check the connection and try again.';
     if (m === 'wvp:encode') return 'This browser could not save the page as a picture. Try again.';
     if (m.indexOf('wvp:off:') === 0) return 'This form cannot take a scan right now (' + m.slice(8) + ').';   // v3
+    if (m === 'wvp:markdate') return 'Check its date signed.';   // v4: from host.markForm
+    if (m === 'wvp:marktype') return 'Pick which Release of Liability was turned in.';
+    if (m === 'wvp:markwho') return 'Enter your name.';
     if (/references not initialized/.test(m)) return 'Scans cannot be sealed until an advisor has opened the Waiver Tracker in /admin once.';
     return 'That did not work: ' + m;
   }
@@ -342,6 +349,9 @@
           if (e.type !== 'change') return;
           const p = up.pages[Number(el.dataset.wvpForm)]; if (!p) return;
           p.key = el.value; el.classList.toggle('todo', !p.key); setErr(''); renderDates();
+        } else if (el.matches('select[data-wvp-liab]')) {   // v4: which Release of Liability was turned in
+          if (e.type !== 'change') return;
+          up.liab = el.value; el.classList.toggle('todo', !up.liab); setErr('');
         } else if (el.matches('input[data-wvp-date]')) {
           up.dates[el.dataset.wvpDate] = el.value; up.auto[el.dataset.wvpDate] = false;
         } else if (el.id === 'wvpAll') {
@@ -363,7 +373,7 @@
     const m = modalEl(), t = today();
     m.innerHTML = `<div class="wvp-card">
       <div class="wvp-eb">${esc(ctx.name)}</div><h3 id="wvpTitle">Scan of the ${esc(formTitle(ctx.key))}</h3>
-      ${canMulti ? '<div class="wvp-seg" role="group" aria-label="What is in the file"><button type="button" class="wvp-btn on" data-wvp-act="mode" data-wvp-m="one" aria-pressed="true">One form</button><button type="button" class="wvp-btn" data-wvp-act="mode" data-wvp-m="many" aria-pressed="false">Combined file</button></div><div class="wvp-hint" id="wvpModeHint" hidden>A combined file holds more than one form. Pick it once. Under each page, choose the form it belongs to. Each form is saved as its own scan, with its own date signed.</div>' : ''}
+      ${canMulti ? '<div class="wvp-seg" role="group" aria-label="What is in the file"><button type="button" class="wvp-btn on" data-wvp-act="mode" data-wvp-m="one" aria-pressed="true">One form</button><button type="button" class="wvp-btn" data-wvp-act="mode" data-wvp-m="many" aria-pressed="false">Combined file</button></div><div class="wvp-hint" id="wvpModeHint" hidden>A combined file holds more than one form. Pick it once. Under each page, choose the form it belongs to. Each form is saved as its own scan, with its own date signed.' + ((!ctx.ev && canMark()) ? ' A form that still says Missing is marked ' + markWord(ctx) + ' when its pages are saved.' : '') + '</div>' : ''}
       <div id="wvpOne"><label for="wvpSigned">Date signed</label><input type="date" id="wvpSigned" max="${t}" value="${esc(ctx.sAt || '')}">
       <div class="wvp-hint">The date written by the signatures on the paper, not today's date.</div>${ctx.mark ? '<div class="wvp-need" id="wvpMarkNote">Saving also marks it received on paper' + (ctx.part ? '. Do that only when every signature is on the paper' : '') + '.</div>' : ''}</div>
       ${needName ? '<label for="wvpBy">Your name</label><input type="text" id="wvpBy" maxlength="60" autocomplete="name">' : ''}
@@ -411,17 +421,42 @@
     renderDates();
   }
   /* ── v2: one file, several forms ───────────────────────────────────────────
-     The forms a page of this cadet's file can go under: the main forms in tracker order. A form takes pages wherever its
-     own cell offers Add a scan, so one that is still Missing with no copy saved is listed but cannot be chosen (it is
-     marked on the tracker first), and Medical for a cadet 18 or older is listed as not needed. */
+     The forms a page of this cadet's file can go under: the main forms in tracker order. Medical for a cadet 18 or older
+     is listed as not needed.
+     v4: a form that still says Missing can be chosen when the page can mark it (host.markForm): saving its pages marks
+     it filed (received, for a sergeant) with its date signed (mark). part: some of it was signed online, so the paper
+     must carry every signature. liab: the Release of Liability row carries a version picker. none: nothing of it is on
+     file at all, which is what the event picker goes by. On a page that cannot mark, a form with nothing on file is
+     listed but cannot be chosen, as before (it is marked on the tracker first).
+     re18: the Release of Liability is on Re-sign at 18 (the version on file is not the adult one). A new scan moves the
+     date signed, which clears that flag for every other form, but this flag goes by the version, so its row asks:
+     Adult (Save marks it as the adult release) or an older copy (Save stores the scan and leaves the flag).
+     resign: the form is on Re-sign at 18; the row of any other form says that a date signed at 18 or older puts it back
+     to Filed and that the earlier date is kept. */
+  function canMark() { return !!(S.host && typeof S.host.markForm === 'function' && typeof S.host.liabChoices === 'function'); }
+  // How this page marks a form: received on paper (an event), filed (an advisor), received (a sergeant).
+  function markWord(ctx) { return (ctx && ctx.ev) ? 'received on paper' : ((S.host && S.host.admin) ? 'filed' : 'received'); }
+  // The Release of Liability versions this cadet can turn in, and the one to start on: the only one there is, or the
+  // one the family chose when signing online (the same rule as the tracker dialog's own picker).
+  function liabOptions(name) {
+    let ch = []; try { ch = (S.host.liabChoices(name) || []).filter(c => c && c[0]); } catch (e) { ch = []; }
+    let pre = ch.length === 1 ? ch[0][0] : '';
+    if (!pre) { try { const p = W() && W().panel, on = (p && p.liabFor) ? p.liabFor(name) : null; if (on && on.type && on.how === 'chosen' && ch.some(c => c[0] === on.type)) pre = on.type; } catch (e) { } }
+    return { ch, pre };
+  }
   function formChoices(name) {
     let sum = null; try { sum = S.host.sum(name); } catch (e) { }
+    const marks = canMark();
     return (R().waivers.ITEMS || []).map(it => {
       const key = it[0], st = (sum && sum.cells && sum.cells[key]) || null;
       if (!st) return null;
       if (st.state === 'na') return { key, label: it[2], off: true, why: key === 'med' ? 'not needed at 18 or older' : 'does not apply' };
-      const none = st.state === 'missing' && !list(name, key).length && !onlineCopies({ name, key, ev: '', evOnly: false }).length;
-      return { key, label: it[2], off: none, why: none ? 'not on file yet' : '' };
+      const online = onlineCopies({ name, key, ev: '', evOnly: false });
+      const none = st.state === 'missing' && !list(name, key).length && !online.length;
+      const mark = st.state === 'missing' && marks && (key !== 'liability' || liabOptions(name).ch.length > 0);   // v4
+      const off = none && !mark;
+      const re18 = key === 'liability' && st.state === 'resign' && marks && liabOptions(name).ch.length > 0;
+      return { key, label: it[2], off, why: off ? 'not on file yet' : '', none, mark, part: mark && online.some(c => c && !c.complete), liab: (mark && key === 'liability') || re18, re18, resign: st.state === 'resign' };
     }).filter(Boolean);
   }
   // The date signed the tracker already holds for the paper of this form ('' when it has none, or the form was signed online).
@@ -451,7 +486,7 @@
       if (!pk.includes(k) && !signedAny && !paper) {
         if (evOnly) { o.off = true; o.why = 'not needed for this cadet'; return o; }
         const main = formChoices(name).find(z => z.key === ET[k]);
-        if (!main || main.off) { o.off = true; o.why = main ? main.why : 'not needed for this cadet'; }
+        if (!main || main.off || main.none) { o.off = true; o.why = !main ? 'not needed for this cadet' : (main.off ? main.why : 'not on file yet'); }   // v4: main.none, so this picker is as it was
         return o;
       }
       if (!paper && !done) {
@@ -494,8 +529,18 @@
     const rows = forms.map(f => {
       const n = pagesOf(f.key), had = list(name, f.key, (up.ctx.ev && f.evOnly) ? up.ctx.ev : undefined).length;
       const sub = (n.length === 1 ? 'Page ' : 'Pages ') + n.join(', ') + (had ? '. ' + plural(had, 'scan') + ' already saved for this form' : '')
-        + (f.mark ? '. Saving marks it received on paper' + (f.part ? ' (only when every signature is on the paper)' : '') : '');   // v3
-      return `<div class="wvp-drow"><span class="wvp-dt"><b>${esc(f.label)}</b><span class="wvp-sub">${esc(sub)}</span></span><input type="date" data-wvp-date="${esc(f.key)}" max="${t}" value="${esc(up.dates[f.key] || '')}" aria-label="Date signed, ${esc(f.label)}"></div>`;
+        + (f.mark ? '. Saving marks it ' + markWord(up.ctx) + (f.part ? ' (only when every signature is on the paper)' : '') : '')   // v3; v4: filed or received on the main tracker
+        + (f.re18 ? '. On Re-sign at 18 now' : (f.resign ? '. On Re-sign at 18 now. A date signed at 18 or older puts it back to Filed, and the earlier date is kept' : ''));   // v4: the tracker goes by the date signed (trackerDate)
+      let liab = '';   // v4: the Release of Liability is marked with its version
+      if (f.liab) {
+        // Missing: the versions this cadet can turn in. On Re-sign at 18: the same, each saying it marks the form, and an older copy, which does not; nothing is chosen ahead of time there.
+        const lo = liabOptions(name), word = markWord(up.ctx);
+        const opts = lo.ch.map(c => [c[0], (c[2] || c[1] || c[0]) + (f.re18 ? ': marks it ' + word : '')]).concat(f.re18 ? [['old', 'An older copy: stays on Re-sign at 18']] : []);
+        if (up.liab === undefined || up.liabFor !== (f.re18 ? 're18' : 'new') || !opts.some(o => o[0] === up.liab)) up.liab = f.re18 ? '' : lo.pre;
+        up.liabFor = f.re18 ? 're18' : 'new';
+        liab = `<select class="wvp-sel${up.liab ? '' : ' todo'}" data-wvp-liab aria-label="Which Release of Liability this is"><option value="">${f.re18 ? 'Which release is this?' : 'Which release was turned in?'}</option>${opts.map(o => `<option value="${esc(o[0])}"${up.liab === o[0] ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+      }
+      return `<div class="wvp-drow"><span class="wvp-dt"><b>${esc(f.label)}</b><span class="wvp-sub">${esc(sub)}</span></span><input type="date" data-wvp-date="${esc(f.key)}" max="${t}" value="${esc(up.dates[f.key] || '')}" aria-label="Date signed, ${esc(f.label)}">${liab}</div>`;
     }).join('');
     host.innerHTML = '<label>Date signed, for each form</label>' + (forms.length
       ? '<div class="wvp-hint">The date written by the signatures on each form, not today\'s date.</div>'
@@ -503,7 +548,7 @@
       : '<div class="wvp-hint">Choose a form under each page. Each form you choose is listed here with a box for its date.</div>')
       + (tally ? `<div class="wvp-hint" id="wvpTally">${esc(tally)}.</div>` : '');
     host.hidden = false;
-    if (up.busy) host.querySelectorAll('input').forEach(i => { i.disabled = true; });
+    if (up.busy) host.querySelectorAll('input, select').forEach(i => { i.disabled = true; });
   }
   async function addFiles(files) {
     const up = S.up; if (!up || up.busy || !files.length) return;
@@ -600,18 +645,24 @@
       if (typed && !sAt) { setErr('Check the year in the date signed for ' + f.label + '.'); return; }
       if (!validDate(sAt)) { setErr('Enter the date signed for ' + f.label + '.'); return; }
       if (sAt > t) { setErr('The date signed for ' + f.label + ' cannot be in the future.'); return; }
-      jobs.push({ f, sAt });
+      let type = '';   // v4
+      if (f.liab) { const sel = document.querySelector('#wvpModal select[data-wvp-liab]'); type = String(sel ? sel.value : (up.liab || '')); if (!type) { setErr(f.re18 ? 'Choose Adult or an older copy for the Release of Liability.' : 'Pick which Release of Liability was turned in.'); return; } }
+      jobs.push({ f, sAt, type });
     }
     let by = (S.host.who ? S.host.who() : '') || (S.host.admin ? 'Advisor' : '');
     if (up.needName) { by = String((upEl('wvpBy') || {}).value || '').trim().replace(/\s+/g, ' '); if (!by) { setErr('Enter your name.'); return; } }
     setErr(''); setBusy(true);
-    const done = []; let bytes = 0, count = 0, failed = null;
+    const done = []; let bytes = 0, count = 0, failed = null, marks = 0;
     for (let i = 0; i < jobs.length; i++) {
       const f = jobs[i].f, sAt = jobs[i].sAt, pgs = up.pages.filter(p => p.key === f.key);
       const lbl = f.label + (jobs.length > 1 ? ' (' + (i + 1) + ' of ' + jobs.length + ')' : '');
-      const id = newId(); let stored = false;
+      const id = newId(); let stored = false, marked = false;
       try {
-        if (f.mark) { setStatus('Marking received on paper: ' + lbl); await W().panel.events.paper(ctx.ev, name, f.key, { sAt, by }); }   // v3: mark first, as in saveScan
+        if (f.mark && ctx.ev) { setStatus('Marking received on paper: ' + lbl); await W().panel.events.paper(ctx.ev, name, f.key, { sAt, by }); }   // v3: mark first, as in saveScan
+        else if (f.mark || (f.re18 && jobs[i].type !== 'old')) {   // v4: a main form that still says Missing, or a Release of Liability on Re-sign at 18 turned in as the adult release, marked by the page itself (false: someone else marked it in the meantime, so these pages are one more copy)
+          setStatus('Marking ' + markWord(ctx) + ': ' + lbl);
+          marked = (await S.host.markForm(name, f.key, { sAt, type: jobs[i].type, by })) === true; if (marked) marks++;
+        }
         setStatus('Building the PDF: ' + lbl);
         const pdf = await buildPdf(pgs, { title: formTitle(f.key) + ': ' + name, sAt });
         setStatus('Saving ' + lbl);
@@ -627,25 +678,44 @@
         up.pages = up.pages.filter(p => p.key !== f.key); delete up.dates[f.key]; delete up.auto[f.key];
       } catch (e) {
         if (stored) { try { await R().esign.scanRemove(id); } catch (e2) { } }   // the list never got it: take the pieces back out
-        failed = { label: f.label, e }; break;
+        failed = { label: f.label, e, marked }; break;
       }
     }
     if (!failed) {
       closeUpload(true);
       await afterChange(ctx);
-      toast('Saved ' + plural(done.length, 'scan') + ': ' + plural(count, 'page') + ', ' + mb(bytes));
+      toast('Saved ' + plural(done.length, 'scan') + ': ' + plural(count, 'page') + ', ' + mb(bytes) + (marks ? '. ' + plural(marks, 'form') + ' marked ' + markWord(ctx) : ''));
       return;
     }
     if (done.length) { try { await afterChange(ctx); } catch (e) { } }
     if (S.up !== up) return;
     setStatus(''); setBusy(false); renderPages();
     const why = /wvp:|references/.test(String(failed.e && failed.e.message)) ? problem(failed.e) : 'Check the connection and tap Save scans again.';
-    setErr((done.length ? 'Saved: ' + done.join(', ') + '. ' : '') + failed.label + ' did not save. ' + why + (done.length ? ' The ones already saved will not be saved twice.' : ''));
+    setErr((done.length ? 'Saved: ' + done.join(', ') + '. ' : '') + failed.label + ' did not save. ' + why + (failed.marked ? ' It is marked ' + markWord(ctx) + ', with its scan still needed.' : '') + (done.length ? ' The ones already saved will not be saved twice.' : ''));
   }
   /* A scan of a main form carries the date the paper was signed, and the tracker's Re-sign at 18 check goes by that date.
      Paper on the tracker with no date signed takes it from the scan; one that has a date keeps the later of the two (an
      older copy added for the record never ages the form). An old Cadet Records checkmark becomes a tracker entry, still
      Filed, now with its date signed. An entry that came from online signing is left as it is: the scan is one more copy. */
+  /* v4: the tracker never forgets a date signed. When a later date replaces the one on an entry, the older one goes into
+     sWas (earlier dates signed, oldest first). A date with a year before 2000 was a typing slip, not a signing date, and
+     is not kept. earlierDates gathers them for one form: the ones on the entry, and the ones of the paper entries kept
+     under it (prev), without the date now on record. A date from online signing stays with its online copy. */
+  function keepEarlier(e, old) {
+    if (!validDate(old) || old < '2000-01-01') return;
+    const was = Array.isArray(e.sWas) ? e.sWas.filter(d => validDate(d)) : [];
+    if (was.indexOf(old) < 0) was.push(old);
+    e.sWas = was.sort();
+  }
+  function earlierDates(name, key) {
+    let e = null; try { e = S.host.entry ? S.host.entry(name, key) : null; } catch (x) { e = null; }
+    if (!e || (e.s !== 'received' && e.s !== 'filed')) return [];
+    const out = [], add = d => { if (validDate(d) && d >= '2000-01-01' && out.indexOf(d) < 0) out.push(d); };
+    let x = e, n = 0;
+    while (x && n++ < 6) { (Array.isArray(x.sWas) ? x.sWas : []).forEach(add); if (x !== e && (x.s === 'received' || x.s === 'filed') && x.via !== 'online') add(x.sAt); x = x.prev; }
+    const cur = (e.via !== 'online' && validDate(e.sAt)) ? e.sAt : '';
+    return out.filter(d => d !== cur).sort();
+  }
   async function trackerDate(ctx, sAt) {
     if (ctx.evOnly || !isTrackerKey(ctx.key)) return;
     const Wv = R().waivers, rec = (S.host.rec ? S.host.rec(ctx.name) : null) || {};
@@ -654,6 +724,7 @@
       if (e && (e.s === 'received' || e.s === 'filed')) {
         if (e.via === 'online') return false;
         if (e.sAt && e.sAt >= sAt) return false;
+        keepEarlier(e, e.sAt);   // v4: the older date signed stays on the entry
         e.sAt = sAt; d.cadets[ctx.name] = ce; return;
       }
       if (e && e.s) return false;   // marked missing on purpose: a scan alone does not put the form back on file
@@ -819,7 +890,7 @@
   }
 
   global.RPDWvPaper = {
-    BUILD, init, load, list, count, canUpload, canOpen, totals, blockHtml, refreshBlocks, openUpload, closeUpload, fillAdmin, adminLineHtml, scansNeeded, dropEvent, formChoices, evChoices, fixYear, state: S,
+    BUILD, init, load, list, count, canUpload, canOpen, totals, blockHtml, refreshBlocks, openUpload, closeUpload, fillAdmin, adminLineHtml, scansNeeded, dropEvent, formChoices, evChoices, liabOptions, earlierDates, fixYear, state: S,
     pipeline: { renderImage, whiten, rotate, toJpeg, makePage, buildPdf, LONG_SIDE, JPEG_Q }   // exposed for the automated checks
   };
 })(window);

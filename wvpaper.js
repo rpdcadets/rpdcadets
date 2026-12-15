@@ -1,4 +1,4 @@
-/* wvpaper.js  |  Build v1  |  updated 2026-12-14  |  Paper waivers on /admin and /sgt: scanned copies, the list of every copy on file, and the upload dialog (Tony, 12/14/26). Loaded after roster.js and wv.js by admin.html and sgt.html only; the signing page (/waivers) never loads it.
+/* wvpaper.js  |  Build v2  |  updated 2026-12-14  |  v2: one file that holds several of a cadet's forms (Tony, 12/14/26: "I currently have a PDF for some cadets with all the paper forms filled combined into one file"). (1) The upload dialog opened from a main Waiver Tracker cell has two settings, One form and Combined file (Tony's word for it). With Combined file the file is picked once, a form is chosen under each page (or the page is left out), every form gets its own date signed, and one Save stores one scan per form, each exactly as a single upload stores it. A form takes pages only where its own cell offers Add a scan (so not one that is still Missing), a saved form leaves the dialog with its pages so a second try after a failed save cannot store it twice, and the 12-page limit stays (Tony: 12 is the most his files run). (2) With One form, a file of more than 2 pages gets a line pointing at the other setting, and saving more than 4 pages under one main form asks first. (3) Date boxes: a browser on a computer takes a typed two-digit year as the year 26, and the tracker then shows 12/01/26 either way; when a waiver date box on these pages loses focus with such a year it becomes 20YY, and a year from 100 to 1999 is emptied with a note (the boxes are listed under COUPLING). Nothing stored changes shape. Build v1 notes (12/14/26): Paper waivers on /admin and /sgt: scanned copies, the list of every copy on file, and the upload dialog (Tony, 12/14/26). Loaded after roster.js and wv.js by admin.html and sgt.html only; the signing page (/waivers) never loads it.
    What it holds:
      1. The scan list (RPDRoster.esign.scanIdxGet, node roster/wvScanIdx): which scanned copies exist for each cadet and form.
      2. The "Copies on file" block shown in a tracker cell dialog and in an event cell dialog: every online copy (from wv.js)
@@ -7,15 +7,20 @@
      3. The upload dialog: the date signed (required), then photos or a scanner PDF. Each page is shrunk in the browser to
         print quality (long side 2200 px, about 200 dpi on a letter page, in color, paper turned white, JPEG quality 70),
         shown before saving, and the pages are stored as one sealed PDF (RPDRoster.esign.scanPut).
+        (v2) Set to Combined file, the same dialog puts a form picker under each page and a date box per
+        form, and stores one sealed PDF per form.
      4. The line in /admin that says how much room the scans take, with the switch that lets sergeants add scans.
    Rules: a sergeant can never open a scan (it is sealed to the full advisor passcode) and can only add one when the
    advisor has turned that on. A scan is removed only by an advisor, one at a time, after a confirm.
    COUPLING: the host object is the one each page passes to RPDWv.panel.init; wv.js hands it on to init() here and calls
    load() with every refresh of the tracker. The scanner PDF reader is pdf.js 3.11.174 (legacy build), self-hosted under
-   /vendor/pdfjs-3.11.174/ and loaded only when a PDF is picked. pdf-lib comes from the page's own loader. */
+   /vendor/pdfjs-3.11.174/ and loaded only when a PDF is picked. pdf-lib comes from the page's own loader.
+   (v2) The date boxes whose typed two-digit year is put right live in other files too: wvtSignedAt, wvtFiledAt and
+   wvtRecvAt belong to the tracker cell dialog in admin.html and sgt.html; wvePSigned (event cell dialog), wveDate and
+   wveCloses (new event form) belong to wv.js. */
 (function (global) {
   'use strict';
-  const BUILD = 1;
+  const BUILD = 2;
   const PDFJS = '/vendor/pdfjs-3.11.174/';
   const PDFLIB = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
   const LONG_SIDE = 2200;          // pixels on the long side of a saved page (11 in at 200 dpi)
@@ -30,6 +35,15 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const today = () => R().waivers.today();
   const validDate = iso => /^\d{4}-\d{2}-\d{2}$/.test(String(iso || '')) && !isNaN(new Date(iso + 'T12:00:00'));
+  /* v2: a date box on a computer takes a typed two-digit year as written, so 12/01/26 comes back as 0026-12-01. A year
+     below 100 is read as 20YY; a year from 100 to 1999 cannot be right for a waiver and comes back empty. */
+  const DATE_BOXES = '#wvtSignedAt, #wvtFiledAt, #wvtRecvAt, #wvePSigned, #wveDate, #wveCloses, #wvpSigned, #wvpAll, input[data-wvp-date]';
+  function fixYear(iso) {
+    const v = String(iso || ''), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if (!m) return v;
+    const y = Number(m[1]);
+    if (y < 100) return '20' + String(y).padStart(2, '0') + '-' + m[2] + '-' + m[3];
+    return y < 2000 ? '' : v;
+  }
   const fmtIso = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? (m[2] + '/' + m[3] + '/' + m[1].slice(2)) : ''; };   // 12/02/26, the way the tracker writes its dates
   const fmtMs = ms => ms ? new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
   const mb = n => { const v = (Number(n) || 0) / 1048576; return (v >= 10 ? v.toFixed(0) : (v >= 0.095 ? v.toFixed(1) : v.toFixed(2))) + ' MB'; };
@@ -310,6 +324,20 @@
       m = document.createElement('div'); m.id = 'wvpModal'; m.className = 'wvp-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
       document.body.appendChild(m);
       m.addEventListener('change', e => { const inp = e.target; if (inp && inp.matches && inp.matches('input[type=file]')) { const files = Array.from(inp.files || []); inp.value = ''; addFiles(files); } });
+      const onField = e => {   // v2: the form chosen under a page, and the dates per form
+        const el = e.target, up = S.up; if (!up || !el || !el.matches) return;
+        if (el.matches('select[data-wvp-form]')) {
+          if (e.type !== 'change') return;
+          const p = up.pages[Number(el.dataset.wvpForm)]; if (!p) return;
+          p.key = el.value; el.classList.toggle('todo', !p.key); setErr(''); renderDates();
+        } else if (el.matches('input[data-wvp-date]')) {
+          up.dates[el.dataset.wvpDate] = el.value; up.auto[el.dataset.wvpDate] = false;
+        } else if (el.id === 'wvpAll') {
+          up.all = el.value;
+          manyForms().forEach(f => { if (!(up.auto[f.key] || !up.dates[f.key])) return; up.dates[f.key] = up.all; up.auto[f.key] = true; const box = m.querySelector('input[data-wvp-date="' + f.key + '"]'); if (box) box.value = up.all; });
+        }
+      };
+      m.addEventListener('change', onField); m.addEventListener('input', onField);
     }
     return m;
   }
@@ -317,17 +345,20 @@
     if (!canUpload()) { toast('An advisor adds the scan.'); return; }
     closeUpload(true);
     const needName = !(S.host.admin || (S.host.who && S.host.who()));
-    S.up = { ctx, pages: [], docs: [], busy: false, needName };
+    const canMulti = !ctx.ev && !ctx.evOnly && isTrackerKey(ctx.key);   // v2: sorting one file into several forms is offered from a main tracker cell
+    S.up = { ctx, pages: [], docs: [], busy: false, needName, canMulti, multi: false, dates: {}, auto: {}, all: '' };
     const m = modalEl(), t = today();
     m.innerHTML = `<div class="wvp-card">
-      <div class="wvp-eb">${esc(ctx.name)}</div><h3>Scan of the ${esc(formTitle(ctx.key))}</h3>
-      <label for="wvpSigned">Date signed</label><input type="date" id="wvpSigned" max="${t}" value="${esc(ctx.sAt || '')}">
-      <div class="wvp-hint">The date written by the signatures on the paper, not today's date.</div>
+      <div class="wvp-eb">${esc(ctx.name)}</div><h3 id="wvpTitle">Scan of the ${esc(formTitle(ctx.key))}</h3>
+      ${canMulti ? '<div class="wvp-seg" role="group" aria-label="What is in the file"><button type="button" class="wvp-btn on" data-wvp-act="mode" data-wvp-m="one" aria-pressed="true">One form</button><button type="button" class="wvp-btn" data-wvp-act="mode" data-wvp-m="many" aria-pressed="false">Combined file</button></div><div class="wvp-hint" id="wvpModeHint" hidden>A combined file holds more than one form. Pick it once. Under each page, choose the form it belongs to. Each form is saved as its own scan, with its own date signed.</div>' : ''}
+      <div id="wvpOne"><label for="wvpSigned">Date signed</label><input type="date" id="wvpSigned" max="${t}" value="${esc(ctx.sAt || '')}">
+      <div class="wvp-hint">The date written by the signatures on the paper, not today's date.</div></div>
       ${needName ? '<label for="wvpBy">Your name</label><input type="text" id="wvpBy" maxlength="60" autocomplete="name">' : ''}
       <label>Pages</label>
       <div class="wvp-pages" id="wvpPages"></div>
       <label class="wvp-btn wvp-pick"><input type="file" accept="image/*,application/pdf" multiple hidden>Add photos or a PDF</label>
       <div class="wvp-hint">One photo for each page: lay it flat, fill the frame, good light, straight on. A PDF from a scanner or copier works too. Every page is saved at print quality with the paper turned white.</div>
+      <div id="wvpMany" hidden></div>
       <div class="wvp-status" id="wvpStatus" role="status"></div><div class="wvp-err" id="wvpErr" role="alert"></div>
       <div class="wvp-acts"><button type="button" class="wvp-btn" data-wvp-act="cancel">Cancel</button><button type="button" class="wvp-btn go" data-wvp-act="save" disabled>Save scan</button></div>
     </div><div class="wvp-zoom" id="wvpZoom" data-wvp-act="unzoom"><img alt="Page preview"></div>`;
@@ -347,7 +378,7 @@
   function setBusy(on) {
     const up = S.up; if (!up) return; up.busy = !!on;
     const m = document.getElementById('wvpModal'); if (!m) return;
-    m.querySelectorAll('button, input').forEach(b => { b.disabled = !!on; });
+    m.querySelectorAll('button, input, select').forEach(b => { b.disabled = !!on; });
     const pick = m.querySelector('.wvp-pick'); if (pick) pick.classList.toggle('off', !!on);
     if (!on) { const save = m.querySelector('[data-wvp-act="save"]'); if (save) save.disabled = !up.pages.length; }
   }
@@ -355,10 +386,69 @@
     const up = S.up, host = upEl('wvpPages'); if (!up || !host) return;
     const onSite = n => n * 4 / 3;   // what a page takes up once it is sealed and stored
     const total = up.pages.reduce((n, p) => n + onSite(p.blob.size), 0);
+    // v2: a combined file (several forms in one file): a picker under each page; one form: a pointer to that setting when the file is long
+    const multi = !!up.multi, forms = multi ? formChoices(up.ctx.name) : [];
+    host.classList.toggle('multi', multi);
+    const pick = (p, i) => multi ? `<select class="wvp-sel${p.key ? '' : ' todo'}" data-wvp-form="${i}" aria-label="Form for page ${i + 1}"><option value="">Which form?</option>${forms.map(f => `<option value="${esc(f.key)}"${p.key === f.key ? ' selected' : ''}${f.off ? ' disabled' : ''}>${esc(f.label + (f.off ? ' (' + f.why + ')' : ''))}</option>`).join('')}<option value="-"${p.key === '-' ? ' selected' : ''}>Leave this page out</option></select>` : '';
+    const more = (up.canMulti && !multi && up.pages.length > 2) ? '<div class="wvp-more">More than one form in this file? Tap Combined file, above, so each form gets its own pages.</div>' : '';
     host.innerHTML = up.pages.length
-      ? up.pages.map((p, i) => `<figure class="wvp-pg"><button type="button" class="wvp-thumb" data-wvp-act="zoom" data-wvp-i="${i}" aria-label="Look at page ${i + 1}"><img src="${p.url}" alt="Page ${i + 1}"></button><figcaption><b>Page ${i + 1}</b><span>${esc(mb(onSite(p.blob.size)))}</span><button type="button" class="wvp-btn" data-wvp-act="rot" data-wvp-i="${i}">Turn</button><button type="button" class="wvp-btn danger" data-wvp-act="del" data-wvp-i="${i}">Remove</button></figcaption></figure>`).join('') + `<div class="wvp-sum">${esc(plural(up.pages.length, 'page'))}, about ${esc(mb(total))} on the site. Tap a page to look at it before saving.</div>`
+      ? up.pages.map((p, i) => `<figure class="wvp-pg"><button type="button" class="wvp-thumb" data-wvp-act="zoom" data-wvp-i="${i}" aria-label="Look at page ${i + 1}"><img src="${p.url}" alt="Page ${i + 1}"></button><figcaption><b>Page ${i + 1}</b><span>${esc(mb(onSite(p.blob.size)))}</span><button type="button" class="wvp-btn" data-wvp-act="rot" data-wvp-i="${i}">Turn</button><button type="button" class="wvp-btn danger" data-wvp-act="del" data-wvp-i="${i}">Remove</button>${pick(p, i)}</figcaption></figure>`).join('') + `<div class="wvp-sum">${esc(plural(up.pages.length, 'page'))}, about ${esc(mb(total))} on the site. Tap a page to look at it before saving.</div>` + more
       : '<div class="wvp-hint">No pages yet.</div>';
     const save = document.querySelector('#wvpModal [data-wvp-act="save"]'); if (save && !up.busy) save.disabled = !up.pages.length;
+    renderDates();
+  }
+  /* ── v2: one file, several forms ───────────────────────────────────────────
+     The forms a page of this cadet's file can go under: the main forms in tracker order. A form takes pages wherever its
+     own cell offers Add a scan, so one that is still Missing with no copy saved is listed but cannot be chosen (it is
+     marked on the tracker first), and Medical for a cadet 18 or older is listed as not needed. */
+  function formChoices(name) {
+    let sum = null; try { sum = S.host.sum(name); } catch (e) { }
+    return (R().waivers.ITEMS || []).map(it => {
+      const key = it[0], st = (sum && sum.cells && sum.cells[key]) || null;
+      if (!st) return null;
+      if (st.state === 'na') return { key, label: it[2], off: true, why: key === 'med' ? 'not needed at 18 or older' : 'does not apply' };
+      const none = st.state === 'missing' && !list(name, key).length && !onlineCopies({ name, key, ev: '', evOnly: false }).length;
+      return { key, label: it[2], off: none, why: none ? 'not on file yet' : '' };
+    }).filter(Boolean);
+  }
+  // The date signed the tracker already holds for the paper of this form ('' when it has none, or the form was signed online).
+  function onFileDate(name, key) { try { const e = S.host.entry ? S.host.entry(name, key) : null; return (e && e.via !== 'online' && validDate(e.sAt)) ? e.sAt : ''; } catch (e) { return ''; } }
+  function manyForms() { const up = S.up; return up ? formChoices(up.ctx.name).filter(f => up.pages.some(p => p.key === f.key)) : []; }
+  function pagesOf(key) { const out = []; (S.up ? S.up.pages : []).forEach((p, i) => { if (p.key === key) out.push(i + 1); }); return out; }
+  function setMode(many) {
+    const up = S.up; if (!up || up.busy || !up.canMulti || !!up.multi === !!many) return;
+    up.multi = !!many; setErr(''); drawMode(); renderPages();
+  }
+  function drawMode() {
+    const up = S.up, m = document.getElementById('wvpModal'); if (!up || !m) return;
+    m.querySelectorAll('[data-wvp-act="mode"]').forEach(b => { const on = (b.dataset.wvpM === 'many') === !!up.multi; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    const ttl = upEl('wvpTitle'); if (ttl) ttl.textContent = up.multi ? 'Scan of a combined file' : 'Scan of the ' + formTitle(up.ctx.key);
+    const hint = upEl('wvpModeHint'); if (hint) hint.hidden = !up.multi;
+    const one = upEl('wvpOne'); if (one) one.hidden = !!up.multi;
+    const card = m.querySelector('.wvp-card'); if (card) card.classList.toggle('wide', !!up.multi);
+    const save = m.querySelector('[data-wvp-act="save"]'); if (save) save.textContent = up.multi ? 'Save scans' : 'Save scan';
+  }
+  // The dates, one box per form that has a page. A box starts with the date signed the tracker already holds for that
+  // paper; otherwise with the one typed under "All signed the same day", which keeps filling the boxes nobody typed in.
+  function renderDates() {
+    const up = S.up, host = upEl('wvpMany'); if (!up || !host) return;
+    if (!up.multi) { host.hidden = true; host.innerHTML = ''; return; }
+    const t = today(), name = up.ctx.name, forms = manyForms();
+    forms.forEach(f => { if (up.dates[f.key] !== undefined) return; const d = onFileDate(name, f.key); up.dates[f.key] = d || up.all || ''; up.auto[f.key] = !d; });
+    const todo = up.pages.filter(p => !p.key).length, out = up.pages.filter(p => p.key === '-').length;
+    const tally = [todo ? plural(todo, 'page') + (todo === 1 ? ' still needs' : ' still need') + ' a form' : '', out ? plural(out, 'page') + (out === 1 ? ' is' : ' are') + ' left out' : ''].filter(Boolean).join('. ');
+    const rows = forms.map(f => {
+      const n = pagesOf(f.key), had = list(name, f.key).length;
+      const sub = (n.length === 1 ? 'Page ' : 'Pages ') + n.join(', ') + (had ? '. ' + plural(had, 'scan') + ' already saved for this form' : '');
+      return `<div class="wvp-drow"><span class="wvp-dt"><b>${esc(f.label)}</b><span class="wvp-sub">${esc(sub)}</span></span><input type="date" data-wvp-date="${esc(f.key)}" max="${t}" value="${esc(up.dates[f.key] || '')}" aria-label="Date signed, ${esc(f.label)}"></div>`;
+    }).join('');
+    host.innerHTML = '<label>Date signed, for each form</label>' + (forms.length
+      ? '<div class="wvp-hint">The date written by the signatures on each form, not today\'s date.</div>'
+        + (forms.length > 1 ? `<div class="wvp-drow wvp-all"><span class="wvp-dt">All signed the same day? Enter it once and it fills the blank ones.</span><input type="date" id="wvpAll" max="${t}" value="${esc(up.all || '')}" aria-label="Date signed, every form"></div>` : '') + rows
+      : '<div class="wvp-hint">Choose a form under each page. Each form you choose is listed here with a box for its date.</div>')
+      + (tally ? `<div class="wvp-hint" id="wvpTally">${esc(tally)}.</div>` : '');
+    host.hidden = false;
+    if (up.busy) host.querySelectorAll('input').forEach(i => { i.disabled = true; });
   }
   async function addFiles(files) {
     const up = S.up; if (!up || up.busy || !files.length) return;
@@ -367,7 +457,7 @@
       for (const file of files) {
         if (S.up !== up) return;
         if (up.pages.length >= MAX_PAGES) { setErr('A scan holds up to ' + MAX_PAGES + ' pages.'); break; }
-        if (file.size > MAX_FILE) { setErr(file.name + ' is too large to read here.'); continue; }
+        if (file.size > MAX_FILE) { setErr(file.name + ' is too large to read here (over ' + Math.round(MAX_FILE / 1048576) + ' MB). Scan it again at 300 dpi, or split it into smaller files.'); continue; }   // v2: says what to do
         if (/pdf$/i.test(file.type || '') || /\.pdf$/i.test(file.name || '')) {
           setStatus('Opening ' + file.name);
           const doc = await openPdf(file); up.docs.push(doc);
@@ -388,21 +478,25 @@
   async function turnPage(i) {
     const up = S.up; const p = up && up.pages[i]; if (!p || up.busy) return;
     setErr(''); setBusy(true); setStatus('Turning page ' + (i + 1));
-    try { const next = await makePage(p.src, (p.rot + 1) % 4); try { URL.revokeObjectURL(p.url); } catch (e) { } if (S.up === up) up.pages[i] = next; }
+    try { const next = await makePage(p.src, (p.rot + 1) % 4); next.key = p.key; try { URL.revokeObjectURL(p.url); } catch (e) { } if (S.up === up) up.pages[i] = next; }
     catch (e) { if (S.up === up) setErr(problem(e)); }
     if (S.up === up) { setStatus(''); setBusy(false); renderPages(); }
   }
-  function dropPage(i) { const up = S.up; if (!up || up.busy || !up.pages[i]) return; try { URL.revokeObjectURL(up.pages[i].url); } catch (e) { } up.pages.splice(i, 1); renderPages(); }
+  function dropPage(i) { const up = S.up; if (!up || up.busy || !up.pages[i]) return; try { URL.revokeObjectURL(up.pages[i].url); } catch (e) { } up.pages.splice(i, 1); setErr(''); renderPages(); }
   function zoomPage(i) { const up = S.up, z = upEl('wvpZoom'); if (!up || !z || !up.pages[i]) return; z.querySelector('img').src = up.pages[i].url; z.classList.add('show'); }
   async function saveScan() {
     const up = S.up; if (!up || up.busy) return;
+    if (up.multi) return saveMany();   // v2: a combined file
     const ctx = up.ctx, t = today();
-    const sAt = String((upEl('wvpSigned') || {}).value || '').trim();
+    const typed = String((upEl('wvpSigned') || {}).value || '').trim(), sAt = fixYear(typed);   // v2: a typed two-digit year is read as 20YY
+    if (typed && !sAt) { setErr('Check the year in the date signed.'); return; }
     if (!validDate(sAt)) { setErr('Enter the date signed.'); return; }
     if (sAt > t) { setErr('The date signed cannot be in the future.'); return; }
     let by = (S.host.who ? S.host.who() : '') || (S.host.admin ? 'Advisor' : '');
     if (up.needName) { by = String((upEl('wvpBy') || {}).value || '').trim().replace(/\s+/g, ' '); if (!by) { setErr('Enter your name.'); return; } }
     if (!up.pages.length) { setErr('Add at least one page.'); return; }
+    // v2: a main form runs one or two pages, so a long file under one form is usually a file that holds several forms
+    if (up.canMulti && up.pages.length > 4 && !confirm('Save all ' + up.pages.length + ' pages as the ' + formTitle(ctx.key) + '? If this file holds other forms too, cancel and tap Combined file.')) return;
     setErr(''); setBusy(true);
     const id = newId(); let stored = false;
     try {
@@ -424,6 +518,65 @@
       if (stored) { try { await R().esign.scanRemove(id); } catch (e2) { } }   // the list never got it: take the pieces back out
       if (S.up === up) { setStatus(''); setErr(/wvp:|references/.test(String(e && e.message)) ? problem(e) : 'Could not save the scan. Check the connection and try again.'); setBusy(false); }
     }
+  }
+  /* v2: one scan per form, in tracker order, each stored the way a single upload stores it (the PDF, the list, then the
+     tracker's date signed). A form that saved leaves the dialog with its pages, so when a later one fails, tapping Save
+     again stores only what is left and nothing is stored twice. */
+  async function saveMany() {
+    const up = S.up; if (!up || up.busy) return;
+    const ctx = up.ctx, name = ctx.name, t = today();
+    if (!up.pages.length) { setErr('Add at least one page.'); return; }
+    const blank = up.pages.findIndex(p => !p.key);
+    if (blank >= 0) { setErr('Choose a form for page ' + (blank + 1) + ', or leave it out.'); return; }
+    const forms = manyForms();
+    if (!forms.length) { setErr('Every page is left out. Choose a form for at least one page.'); return; }
+    const jobs = [];
+    for (const f of forms) {
+      if (f.off) { setErr(f.label + ' cannot take pages (' + f.why + '). Leave its pages out.'); return; }
+      const box = document.querySelector('#wvpModal input[data-wvp-date="' + f.key + '"]');
+      const typed = String(box ? box.value : (up.dates[f.key] || '')).trim(), sAt = fixYear(typed);
+      if (typed && !sAt) { setErr('Check the year in the date signed for ' + f.label + '.'); return; }
+      if (!validDate(sAt)) { setErr('Enter the date signed for ' + f.label + '.'); return; }
+      if (sAt > t) { setErr('The date signed for ' + f.label + ' cannot be in the future.'); return; }
+      jobs.push({ f, sAt });
+    }
+    let by = (S.host.who ? S.host.who() : '') || (S.host.admin ? 'Advisor' : '');
+    if (up.needName) { by = String((upEl('wvpBy') || {}).value || '').trim().replace(/\s+/g, ' '); if (!by) { setErr('Enter your name.'); return; } }
+    setErr(''); setBusy(true);
+    const done = []; let bytes = 0, count = 0, failed = null;
+    for (let i = 0; i < jobs.length; i++) {
+      const f = jobs[i].f, sAt = jobs[i].sAt, pgs = up.pages.filter(p => p.key === f.key);
+      const lbl = f.label + (jobs.length > 1 ? ' (' + (i + 1) + ' of ' + jobs.length + ')' : '');
+      const id = newId(); let stored = false;
+      try {
+        setStatus('Building the PDF: ' + lbl);
+        const pdf = await buildPdf(pgs, { title: formTitle(f.key) + ': ' + name, sAt });
+        setStatus('Saving ' + lbl);
+        const put = await R().esign.scanPut(id, pdf, fr => setStatus('Saving ' + lbl + ' ' + Math.round(fr * 100) + '%'));
+        stored = true;
+        const rec = { id, sAt, at: Date.now(), by, pages: pgs.length, bytes: put.bytes };
+        S.idx = await R().esign.scanIdxMutate(obj => { const c = obj.cadets[name] || (obj.cadets[name] = {}); (Array.isArray(c[f.key]) ? c[f.key] : (c[f.key] = [])).push(rec); });
+        stored = false;
+        try { await trackerDate({ name, key: f.key, evOnly: false }, sAt); } catch (e) { }
+        done.push(f.label); bytes += put.bytes; count += pgs.length;
+        pgs.forEach(p => { try { URL.revokeObjectURL(p.url); } catch (e) { } });
+        up.pages = up.pages.filter(p => p.key !== f.key); delete up.dates[f.key]; delete up.auto[f.key];
+      } catch (e) {
+        if (stored) { try { await R().esign.scanRemove(id); } catch (e2) { } }   // the list never got it: take the pieces back out
+        failed = { label: f.label, e }; break;
+      }
+    }
+    if (!failed) {
+      closeUpload(true);
+      await afterChange(ctx);
+      toast('Saved ' + plural(done.length, 'scan') + ': ' + plural(count, 'page') + ', ' + mb(bytes));
+      return;
+    }
+    if (done.length) { try { await afterChange(ctx); } catch (e) { } }
+    if (S.up !== up) return;
+    setStatus(''); setBusy(false); renderPages();
+    const why = /wvp:|references/.test(String(failed.e && failed.e.message)) ? problem(failed.e) : 'Check the connection and tap Save scans again.';
+    setErr((done.length ? 'Saved: ' + done.join(', ') + '. ' : '') + failed.label + ' did not save. ' + why + (done.length ? ' The ones already saved will not be saved twice.' : ''));
   }
   /* A scan of a main form carries the date the paper was signed, and the tracker's Re-sign at 18 check goes by that date.
      Paper on the tracker with no date signed takes it from the scan; one that has a date keeps the later of the two (an
@@ -487,6 +640,7 @@
         if (act === 'save') { await saveScan(); return; }
         if (act === 'rot') { await turnPage(i); return; }
         if (act === 'del') { dropPage(i); return; }
+        if (act === 'mode') { setMode(b.dataset.wvpM === 'many'); return; }   // v2
         if (act === 'zoom') { zoomPage(i); return; }
         if (act === 'sgt') { b.disabled = true; try { await toggleSgt(); } finally { b.disabled = false; } return; }
         const ctx = ctxOf(b); if (!ctx) return;
@@ -501,6 +655,22 @@
       } catch (err) { toast(problem(err)); }
     });
     document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !S.up) return; const z = upEl('wvpZoom'); if (z && z.classList.contains('show')) { z.classList.remove('show'); return; } closeUpload(); });
+    // v2: a waiver date box that is left holding a typed two-digit year (see fixYear). The box loses focus before the
+    // button that reads it gets its click, so the dialog that owns the box reads the year already put right.
+    document.addEventListener('focusout', e => {
+      const el = e.target; if (!el || !el.matches || !el.matches(DATE_BOXES)) return;
+      const v = String(el.value || ''), f = fixYear(v); if (f === v) return;
+      el.value = f;
+      if (!f) toast('Check the year in that date and enter it again with all four digits.');
+      // Setting the value here can keep the browser from sending the box's own change event, so both are sent on: this
+      // dialog keeps its own copy of the dates, and the new event form in wv.js fills its closing day from the event date.
+      el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    // Enter inside a form sends it without the box losing focus (the new event form in wv.js), so the same is done first there.
+    document.addEventListener('submit', e => {
+      const form = e.target; if (!form || !form.querySelectorAll) return;
+      form.querySelectorAll(DATE_BOXES).forEach(el => { const v = String(el.value || ''), f = fixYear(v); if (f !== v) el.value = f; });
+    }, true);
   }
 
   function css() {
@@ -550,12 +720,30 @@
 .wvp-admin{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border:1px solid var(--card-border);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:#d5dde9}
 .wvp-admin .wvp-t{flex:1 1 240px;min-width:0}
 .wvp-admin .wvp-sw{flex:none}
-.wvt-cell .scan,.wve-cell .scan{display:block;font-size:11px;color:var(--gold-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}`;
+.wvt-cell .scan,.wve-cell .scan{display:block;font-size:11px;color:var(--gold-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wvp-seg{display:flex;gap:8px;margin-top:14px}
+.wvp-seg .wvp-btn{flex:1;padding:11px 8px;line-height:1.25}
+.wvp-seg .wvp-btn.on{background:rgba(212,169,82,0.16);border-color:var(--gold);color:#fff}
+.wvp-card.wide{max-width:760px}
+.wvp-sel{flex:1 1 100%;width:100%;min-width:0;margin-top:4px;background:#0f1729;border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:9px 8px;color:#fff;font-family:'Barlow',sans-serif;font-size:16px;color-scheme:dark}
+.wvp-sel.todo{border-color:var(--gold)}
+.wvp-sel:disabled{opacity:.5}
+.wvp-pages.multi{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.wvp-pages.multi .wvp-pg{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:start}
+.wvp-pages.multi .wvp-thumb img{height:119px}
+.wvp-pages.multi .wvp-pg figcaption{margin-top:0}
+.wvp-more{grid-column:1/-1;color:var(--gold-light);font-size:13px;line-height:1.45}
+.wvp-drow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.wvp-drow:last-of-type{border-bottom:0}
+.wvp-dt{flex:1 1 150px;min-width:0;color:#d5dde9;font-size:13.5px;line-height:1.4}
+.wvp-dt b{color:#fff}
+.wvp-all .wvp-dt{flex-basis:100%;color:var(--text-muted);font-size:12.5px}
+.wvp-card .wvp-drow input[type=date]{flex:0 1 190px;width:auto;min-width:150px;padding:10px}`;
     document.head.appendChild(s);
   }
 
   global.RPDWvPaper = {
-    BUILD, init, load, list, count, canUpload, canOpen, totals, blockHtml, refreshBlocks, openUpload, closeUpload, fillAdmin, adminLineHtml, scansNeeded, dropEvent, state: S,
+    BUILD, init, load, list, count, canUpload, canOpen, totals, blockHtml, refreshBlocks, openUpload, closeUpload, fillAdmin, adminLineHtml, scansNeeded, dropEvent, formChoices, fixYear, state: S,
     pipeline: { renderImage, whiten, rotate, toJpeg, makePage, buildPdf, LONG_SIDE, JPEG_Q }   // exposed for the automated checks
   };
 })(window);

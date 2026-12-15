@@ -1,4 +1,4 @@
-/* wvpaper.js  |  Build v2  |  updated 2026-12-14  |  v2: one file that holds several of a cadet's forms (Tony, 12/14/26: "I currently have a PDF for some cadets with all the paper forms filled combined into one file"). (1) The upload dialog opened from a main Waiver Tracker cell has two settings, One form and Combined file (Tony's word for it). With Combined file the file is picked once, a form is chosen under each page (or the page is left out), every form gets its own date signed, and one Save stores one scan per form, each exactly as a single upload stores it. A form takes pages only where its own cell offers Add a scan (so not one that is still Missing), a saved form leaves the dialog with its pages so a second try after a failed save cannot store it twice, and the 12-page limit stays (Tony: 12 is the most his files run). (2) With One form, a file of more than 2 pages gets a line pointing at the other setting, and saving more than 4 pages under one main form asks first. (3) Date boxes: a browser on a computer takes a typed two-digit year as the year 26, and the tracker then shows 12/01/26 either way; when a waiver date box on these pages loses focus with such a year it becomes 20YY, and a year from 100 to 1999 is emptied with a note (the boxes are listed under COUPLING). Nothing stored changes shape. Build v1 notes (12/14/26): Paper waivers on /admin and /sgt: scanned copies, the list of every copy on file, and the upload dialog (Tony, 12/14/26). Loaded after roster.js and wv.js by admin.html and sgt.html only; the signing page (/waivers) never loads it.
+/* wvpaper.js  |  Build v3  |  updated 2026-12-14  |  v3: Add a scan is always in sight, and the form picker works on an event (Tony, 12/14/26: "I saw date signed and marked received but I didn't see add a scan so I closed out. Maybe put add a scan at the bottom as an option"; and from the Garland event: "I can only pick the first file Garland ISD. I need to be able to pick a different file"). (1) The Copies on file block shows on a form that is not on file yet. On the main tracker its button reads Mark filed and add a scan (Mark received and add a scan for a sergeant): it runs the open dialog's own mark through host.markFirst, with that dialog's checks, and opens the upload once the form is on file. On an event it reads Add a scan, and the upload marks the form received on paper when it saves (ctx.mark from wv.js Build v9, through RPDWv.panel.events.paper). (2) Combined file is offered from an event cell too and lists that cadet's forms on the event; a form not marked yet can be chosen and is marked received on paper with its date signed, before its scan is stored, so a failed save leaves it marked with Scan needed and never a scan with no mark. A form signed online in full only gets the extra copy. A main form the cadet does not need on the event follows its own tracker cell. Nothing stored changes shape. Build v2 notes (12/14/26): v2: one file that holds several of a cadet's forms (Tony, 12/14/26: "I currently have a PDF for some cadets with all the paper forms filled combined into one file"). (1) The upload dialog opened from a main Waiver Tracker cell has two settings, One form and Combined file (Tony's word for it). With Combined file the file is picked once, a form is chosen under each page (or the page is left out), every form gets its own date signed, and one Save stores one scan per form, each exactly as a single upload stores it. A form takes pages only where its own cell offers Add a scan (so not one that is still Missing), a saved form leaves the dialog with its pages so a second try after a failed save cannot store it twice, and the 12-page limit stays (Tony: 12 is the most his files run). (2) With One form, a file of more than 2 pages gets a line pointing at the other setting, and saving more than 4 pages under one main form asks first. (3) Date boxes: a browser on a computer takes a typed two-digit year as the year 26, and the tracker then shows 12/01/26 either way; when a waiver date box on these pages loses focus with such a year it becomes 20YY, and a year from 100 to 1999 is emptied with a note (the boxes are listed under COUPLING). Nothing stored changes shape. Build v1 notes (12/14/26): Paper waivers on /admin and /sgt: scanned copies, the list of every copy on file, and the upload dialog (Tony, 12/14/26). Loaded after roster.js and wv.js by admin.html and sgt.html only; the signing page (/waivers) never loads it.
    What it holds:
      1. The scan list (RPDRoster.esign.scanIdxGet, node roster/wvScanIdx): which scanned copies exist for each cadet and form.
      2. The "Copies on file" block shown in a tracker cell dialog and in an event cell dialog: every online copy (from wv.js)
@@ -20,7 +20,7 @@
    wveCloses (new event form) belong to wv.js. */
 (function (global) {
   'use strict';
-  const BUILD = 2;
+  const BUILD = 3;
   const PDFJS = '/vendor/pdfjs-3.11.174/';
   const PDFLIB = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
   const LONG_SIDE = 2200;          // pixels on the long side of a saved page (11 in at 200 dpi)
@@ -93,7 +93,7 @@
     try { const p = W() && W().panel; return (p && p.copies) ? (p.copies(ctx.name, ctx.key, ctx.evOnly ? ctx.ev : '') || []) : []; } catch (e) { return []; }
   }
   function blockHtml(ctx) {
-    ctx = { name: ctx.name, key: ctx.key, ev: ctx.ev || '', evOnly: !!ctx.evOnly, paper: !!ctx.paper, sAt: validDate(ctx.sAt) ? ctx.sAt : '', quiet: !!ctx.quiet };
+    ctx = { name: ctx.name, key: ctx.key, ev: ctx.ev || '', evOnly: !!ctx.evOnly, paper: !!ctx.paper, sAt: validDate(ctx.sAt) ? ctx.sAt : '', quiet: !!ctx.quiet, mark: !!ctx.mark, part: !!ctx.part };   // v3: mark, part (event forms, from wv.js)
     const scans = list(ctx.name, ctx.key, ctx.evOnly ? ctx.ev : undefined);
     const online = onlineCopies(ctx);
     const admin = !!(S.host && S.host.admin);
@@ -116,8 +116,19 @@
     let add = '';
     if (S.idx) add = canUpload() ? `<button type="button" class="wvp-btn go" data-wvp-act="add">${scans.length ? 'Add another scan' : 'Add a scan'}</button>` : (admin ? '' : '<span class="wvp-note">An advisor adds the scan.</span>');
     if (!ctx.evOnly && !S.oldAsked[ctx.name]) setTimeout(() => hydrateOld(ctx.name), 0);   // older online copies, read once per cadet
-    if (ctx.quiet && !rows.length) return `<div class="wvp" hidden data-wvp-ctx="${esc(JSON.stringify(ctx))}"></div>`;
-    return `<div class="wvp" data-wvp-ctx="${esc(JSON.stringify(ctx))}"><div class="wvp-h">Copies on file</div>${rows.join('')}${note}${add ? `<div class="wvp-acts">${add}</div>` : ''}</div>`;
+    /* v3 (Tony, 12/14/26: he marked a form, saw no Add a scan, and closed the box): the block shows on a form that is not on
+       file yet too, so the place to add a scan is always in sight. On the main tracker (quiet) the button marks the form
+       with the open dialog's own Mark filed or Mark received first, then opens the upload. On an event (mark) the upload
+       itself marks the form received on paper when it saves. */
+    let tail = '';
+    if (ctx.quiet && !rows.length) {
+      if (!(S.idx && canUpload() && S.host.markFirst)) return `<div class="wvp" hidden data-wvp-ctx="${esc(JSON.stringify(ctx))}"></div>`;
+      add = `<button type="button" class="wvp-btn go" data-wvp-act="markadd">${admin ? 'Mark filed and add a scan' : 'Mark received and add a scan'}</button>`;
+      tail = '<div class="wvp-note">It uses the date signed entered above. The scan can also be added later.</div>';
+    } else if (ctx.mark && S.idx && canUpload()) {
+      tail = `<div class="wvp-note">Adding a scan also marks it received on paper${ctx.part ? ', so do it only when every signature is on the paper' : ''}.</div>`;
+    }
+    return `<div class="wvp" data-wvp-ctx="${esc(JSON.stringify(ctx))}"><div class="wvp-h">Copies on file</div>${rows.join('')}${note}${add ? `<div class="wvp-acts">${add}</div>` : ''}${tail}</div>`;
   }
   function ctxOf(el) { const box = el && el.closest ? el.closest('.wvp') : null; if (!box) return null; try { return JSON.parse(box.dataset.wvpCtx); } catch (e) { return null; } }
   function refreshBlocks() { document.querySelectorAll('.wvp[data-wvp-ctx]').forEach(el => { let ctx = null; try { ctx = JSON.parse(el.dataset.wvpCtx); } catch (e) { } if (ctx) el.outerHTML = blockHtml(ctx); }); }
@@ -313,6 +324,7 @@
     if (m === 'wvp:pdfreader') return 'The PDF reader did not load. Check the connection and try again, or use photos.';
     if (m === 'wvp:pdflib') return 'The PDF builder did not load. Check the connection and try again.';
     if (m === 'wvp:encode') return 'This browser could not save the page as a picture. Try again.';
+    if (m.indexOf('wvp:off:') === 0) return 'This form cannot take a scan right now (' + m.slice(8) + ').';   // v3
     if (/references not initialized/.test(m)) return 'Scans cannot be sealed until an advisor has opened the Waiver Tracker in /admin once.';
     return 'That did not work: ' + m;
   }
@@ -345,14 +357,15 @@
     if (!canUpload()) { toast('An advisor adds the scan.'); return; }
     closeUpload(true);
     const needName = !(S.host.admin || (S.host.who && S.host.who()));
-    const canMulti = !ctx.ev && !ctx.evOnly && isTrackerKey(ctx.key);   // v2: sorting one file into several forms is offered from a main tracker cell
+    // v2: sorting one file into several forms is offered from a main tracker cell; v3: from an event cell too, when that cadet has more than one form there that can take pages
+    const canMulti = ctx.ev ? evChoices(ctx.name, ctx.ev).filter(f => !f.off).length > 1 : isTrackerKey(ctx.key);
     S.up = { ctx, pages: [], docs: [], busy: false, needName, canMulti, multi: false, dates: {}, auto: {}, all: '' };
     const m = modalEl(), t = today();
     m.innerHTML = `<div class="wvp-card">
       <div class="wvp-eb">${esc(ctx.name)}</div><h3 id="wvpTitle">Scan of the ${esc(formTitle(ctx.key))}</h3>
       ${canMulti ? '<div class="wvp-seg" role="group" aria-label="What is in the file"><button type="button" class="wvp-btn on" data-wvp-act="mode" data-wvp-m="one" aria-pressed="true">One form</button><button type="button" class="wvp-btn" data-wvp-act="mode" data-wvp-m="many" aria-pressed="false">Combined file</button></div><div class="wvp-hint" id="wvpModeHint" hidden>A combined file holds more than one form. Pick it once. Under each page, choose the form it belongs to. Each form is saved as its own scan, with its own date signed.</div>' : ''}
       <div id="wvpOne"><label for="wvpSigned">Date signed</label><input type="date" id="wvpSigned" max="${t}" value="${esc(ctx.sAt || '')}">
-      <div class="wvp-hint">The date written by the signatures on the paper, not today's date.</div></div>
+      <div class="wvp-hint">The date written by the signatures on the paper, not today's date.</div>${ctx.mark ? '<div class="wvp-need" id="wvpMarkNote">Saving also marks it received on paper' + (ctx.part ? '. Do that only when every signature is on the paper' : '') + '.</div>' : ''}</div>
       ${needName ? '<label for="wvpBy">Your name</label><input type="text" id="wvpBy" maxlength="60" autocomplete="name">' : ''}
       <label>Pages</label>
       <div class="wvp-pages" id="wvpPages"></div>
@@ -387,7 +400,7 @@
     const onSite = n => n * 4 / 3;   // what a page takes up once it is sealed and stored
     const total = up.pages.reduce((n, p) => n + onSite(p.blob.size), 0);
     // v2: a combined file (several forms in one file): a picker under each page; one form: a pointer to that setting when the file is long
-    const multi = !!up.multi, forms = multi ? formChoices(up.ctx.name) : [];
+    const multi = !!up.multi, forms = multi ? choicesFor(up.ctx) : [];
     host.classList.toggle('multi', multi);
     const pick = (p, i) => multi ? `<select class="wvp-sel${p.key ? '' : ' todo'}" data-wvp-form="${i}" aria-label="Form for page ${i + 1}"><option value="">Which form?</option>${forms.map(f => `<option value="${esc(f.key)}"${p.key === f.key ? ' selected' : ''}${f.off ? ' disabled' : ''}>${esc(f.label + (f.off ? ' (' + f.why + ')' : ''))}</option>`).join('')}<option value="-"${p.key === '-' ? ' selected' : ''}>Leave this page out</option></select>` : '';
     const more = (up.canMulti && !multi && up.pages.length > 2) ? '<div class="wvp-more">More than one form in this file? Tap Combined file, above, so each form gets its own pages.</div>' : '';
@@ -413,7 +426,48 @@
   }
   // The date signed the tracker already holds for the paper of this form ('' when it has none, or the form was signed online).
   function onFileDate(name, key) { try { const e = S.host.entry ? S.host.entry(name, key) : null; return (e && e.via !== 'online' && validDate(e.sAt)) ? e.sAt : ''; } catch (e) { return ''; } }
-  function manyForms() { const up = S.up; return up ? formChoices(up.ctx.name).filter(f => up.pages.some(p => p.key === f.key)) : []; }
+  function manyForms() { const up = S.up; return up ? choicesFor(up.ctx).filter(f => up.pages.some(p => p.key === f.key)) : []; }
+  /* ── v3: the same picker on an event ───────────────────────────────────────
+     Opened from an event cell, the picker lists that cadet's forms on the event, in the event's order. A form in the
+     cadet's packet that is not marked on paper and not signed online in full can be chosen: saving its pages marks it
+     received on paper (mark). A form signed online in full takes its pages as one more copy. A main form (Simunitions,
+     PSC Agreement) the cadet does not need on this event follows its own tracker cell, and its scan goes with the main form.
+     A sergeant cannot mark on a closed event, so those forms cannot be chosen there. */
+  function evInfo(name, evKey) {
+    try {
+      const p = W() && W().panel, E = p && p.events && p.events.state, ev = (E && E.data && E.data.events) ? E.data.events[evKey] : null;
+      if (!ev) return null;
+      return { ev, c: (ev.cadets || {})[name] || {}, st: (E.st && E.st[evKey] && E.st[evKey].cadets && E.st[evKey].cadets[name]) || null,
+        open: !ev.closed || !!(S.host && S.host.admin), canMark: typeof p.events.paper === 'function' };
+    } catch (e) { return null; }
+  }
+  function evChoices(name, evKey) {
+    const x = evInfo(name, evKey); if (!x) return [];
+    const F = W().FORMS || {}, ET = W().EVENT_TRACKER || {}, pk = x.c.forms || [], on = x.ev.forms || [];
+    return on.concat(pk.filter(k => !on.includes(k))).filter(k => F[k]).map(k => {
+      const f = (x.st && x.st.forms) ? x.st.forms[k] : null, paper = ((x.ev.paper || {})[name] || {})[k];
+      const signedAny = !!(f && Object.keys(f.signed || {}).length), done = !!(f && f.complete), evOnly = !ET[k];
+      const o = { key: k, label: F[k].short, evOnly, off: false, why: '', mark: false, part: false };
+      if (!pk.includes(k) && !signedAny && !paper) {
+        if (evOnly) { o.off = true; o.why = 'not needed for this cadet'; return o; }
+        const main = formChoices(name).find(z => z.key === ET[k]);
+        if (!main || main.off) { o.off = true; o.why = main ? main.why : 'not needed for this cadet'; }
+        return o;
+      }
+      if (!paper && !done) {
+        if (!x.open) { o.off = true; o.why = 'this event is closed'; }
+        else if (!x.canMark) { o.off = true; o.why = 'reload the page first'; }
+        else { o.mark = true; o.part = signedAny; }
+      }
+      return o;
+    });
+  }
+  function choicesFor(ctx) { return ctx.ev ? evChoices(ctx.name, ctx.ev) : formChoices(ctx.name); }
+  // The date a form's box starts with: the date signed on its paper mark (event), else the one the tracker holds.
+  function startDate(ctx, f) {
+    if (ctx.ev) { const x = evInfo(ctx.name, ctx.ev), p = x ? ((x.ev.paper || {})[ctx.name] || {})[f.key] : null; if (p && validDate(p.sAt)) return p.sAt; if (f.evOnly) return ''; }
+    return onFileDate(ctx.name, f.key);
+  }
   function pagesOf(key) { const out = []; (S.up ? S.up.pages : []).forEach((p, i) => { if (p.key === key) out.push(i + 1); }); return out; }
   function setMode(many) {
     const up = S.up; if (!up || up.busy || !up.canMulti || !!up.multi === !!many) return;
@@ -434,12 +488,13 @@
     const up = S.up, host = upEl('wvpMany'); if (!up || !host) return;
     if (!up.multi) { host.hidden = true; host.innerHTML = ''; return; }
     const t = today(), name = up.ctx.name, forms = manyForms();
-    forms.forEach(f => { if (up.dates[f.key] !== undefined) return; const d = onFileDate(name, f.key); up.dates[f.key] = d || up.all || ''; up.auto[f.key] = !d; });
+    forms.forEach(f => { if (up.dates[f.key] !== undefined) return; const d = startDate(up.ctx, f); up.dates[f.key] = d || up.all || ''; up.auto[f.key] = !d; });
     const todo = up.pages.filter(p => !p.key).length, out = up.pages.filter(p => p.key === '-').length;
     const tally = [todo ? plural(todo, 'page') + (todo === 1 ? ' still needs' : ' still need') + ' a form' : '', out ? plural(out, 'page') + (out === 1 ? ' is' : ' are') + ' left out' : ''].filter(Boolean).join('. ');
     const rows = forms.map(f => {
-      const n = pagesOf(f.key), had = list(name, f.key).length;
-      const sub = (n.length === 1 ? 'Page ' : 'Pages ') + n.join(', ') + (had ? '. ' + plural(had, 'scan') + ' already saved for this form' : '');
+      const n = pagesOf(f.key), had = list(name, f.key, (up.ctx.ev && f.evOnly) ? up.ctx.ev : undefined).length;
+      const sub = (n.length === 1 ? 'Page ' : 'Pages ') + n.join(', ') + (had ? '. ' + plural(had, 'scan') + ' already saved for this form' : '')
+        + (f.mark ? '. Saving marks it received on paper' + (f.part ? ' (only when every signature is on the paper)' : '') : '');   // v3
       return `<div class="wvp-drow"><span class="wvp-dt"><b>${esc(f.label)}</b><span class="wvp-sub">${esc(sub)}</span></span><input type="date" data-wvp-date="${esc(f.key)}" max="${t}" value="${esc(up.dates[f.key] || '')}" aria-label="Date signed, ${esc(f.label)}"></div>`;
     }).join('');
     host.innerHTML = '<label>Date signed, for each form</label>' + (forms.length
@@ -498,8 +553,15 @@
     // v2: a main form runs one or two pages, so a long file under one form is usually a file that holds several forms
     if (up.canMulti && up.pages.length > 4 && !confirm('Save all ' + up.pages.length + ' pages as the ' + formTitle(ctx.key) + '? If this file holds other forms too, cancel and tap Combined file.')) return;
     setErr(''); setBusy(true);
-    const id = newId(); let stored = false;
+    const id = newId(); let stored = false, marked = false;
     try {
+      // v3: on an event, a form that is not marked yet is marked received on paper first (the same mark its box makes), so a
+      // save that fails afterwards leaves it marked with Scan needed and never a scan with no mark
+      if (ctx.ev) {
+        const f = evChoices(ctx.name, ctx.ev).find(z => z.key === ctx.key);
+        if (f && f.off) throw new Error('wvp:off:' + f.why);
+        if (f && f.mark) { setStatus('Marking it received on paper'); await W().panel.events.paper(ctx.ev, ctx.name, ctx.key, { sAt, by }); marked = true; }
+      }
       setStatus('Building the PDF');
       const pdf = await buildPdf(up.pages, { title: formTitle(ctx.key) + ': ' + ctx.name, sAt });
       setStatus('Saving');
@@ -513,7 +575,7 @@
       const n = up.pages.length;
       closeUpload(true);
       await afterChange(ctx);
-      toast('Scan saved: ' + plural(n, 'page') + ', ' + mb(put.bytes));
+      toast('Scan saved: ' + plural(n, 'page') + ', ' + mb(put.bytes) + (marked ? '. Marked received on paper' : ''));
     } catch (e) {
       if (stored) { try { await R().esign.scanRemove(id); } catch (e2) { } }   // the list never got it: take the pieces back out
       if (S.up === up) { setStatus(''); setErr(/wvp:|references/.test(String(e && e.message)) ? problem(e) : 'Could not save the scan. Check the connection and try again.'); setBusy(false); }
@@ -549,15 +611,17 @@
       const lbl = f.label + (jobs.length > 1 ? ' (' + (i + 1) + ' of ' + jobs.length + ')' : '');
       const id = newId(); let stored = false;
       try {
+        if (f.mark) { setStatus('Marking received on paper: ' + lbl); await W().panel.events.paper(ctx.ev, name, f.key, { sAt, by }); }   // v3: mark first, as in saveScan
         setStatus('Building the PDF: ' + lbl);
         const pdf = await buildPdf(pgs, { title: formTitle(f.key) + ': ' + name, sAt });
         setStatus('Saving ' + lbl);
         const put = await R().esign.scanPut(id, pdf, fr => setStatus('Saving ' + lbl + ' ' + Math.round(fr * 100) + '%'));
         stored = true;
         const rec = { id, sAt, at: Date.now(), by, pages: pgs.length, bytes: put.bytes };
+        if (f.evOnly && ctx.ev) rec.ev = ctx.ev;   // v3: a form that belongs to this one event
         S.idx = await R().esign.scanIdxMutate(obj => { const c = obj.cadets[name] || (obj.cadets[name] = {}); (Array.isArray(c[f.key]) ? c[f.key] : (c[f.key] = [])).push(rec); });
         stored = false;
-        try { await trackerDate({ name, key: f.key, evOnly: false }, sAt); } catch (e) { }
+        try { await trackerDate({ name, key: f.key, evOnly: !!f.evOnly }, sAt); } catch (e) { }
         done.push(f.label); bytes += put.bytes; count += pgs.length;
         pgs.forEach(p => { try { URL.revokeObjectURL(p.url); } catch (e) { } });
         up.pages = up.pages.filter(p => p.key !== f.key); delete up.dates[f.key]; delete up.auto[f.key];
@@ -644,7 +708,19 @@
         if (act === 'zoom') { zoomPage(i); return; }
         if (act === 'sgt') { b.disabled = true; try { await toggleSgt(); } finally { b.disabled = false; } return; }
         const ctx = ctxOf(b); if (!ctx) return;
-        if (act === 'add') { openUpload(ctx); return; }
+        if (act === 'add') {
+          if (ctx.ev) { const box = document.getElementById('wvePSigned'), v = box ? fixYear(box.value) : ''; if (validDate(v) && v <= today()) ctx.sAt = v; }   // v3: the date already typed in the event box
+          openUpload(ctx); return;
+        }
+        if (act === 'markadd') {   // v3: the open dialog's own Mark filed (or Mark received), then the upload
+          if (!(S.host && S.host.markFirst)) return;
+          b.disabled = true;
+          try { await S.host.markFirst(); } finally { b.disabled = false; }
+          const e = S.host.entry ? S.host.entry(ctx.name, ctx.key) : null;
+          if (!e || (e.s !== 'received' && e.s !== 'filed')) return;   // not marked: the dialog has said why
+          openUpload({ name: ctx.name, key: ctx.key, ev: '', evOnly: false, paper: true, sAt: validDate(e.sAt) ? e.sAt : '', quiet: false, mark: false, part: false });
+          return;
+        }
         if (act === 'pdf') { b.disabled = true; try { await openScan(b.dataset.wvpId, ctx); } finally { b.disabled = false; } return; }
         if (act === 'remove') { b.disabled = true; try { await removeScan(b.dataset.wvpId, ctx); } finally { b.disabled = false; } return; }
         if (act === 'opdf') {
@@ -743,7 +819,7 @@
   }
 
   global.RPDWvPaper = {
-    BUILD, init, load, list, count, canUpload, canOpen, totals, blockHtml, refreshBlocks, openUpload, closeUpload, fillAdmin, adminLineHtml, scansNeeded, dropEvent, formChoices, fixYear, state: S,
+    BUILD, init, load, list, count, canUpload, canOpen, totals, blockHtml, refreshBlocks, openUpload, closeUpload, fillAdmin, adminLineHtml, scansNeeded, dropEvent, formChoices, evChoices, fixYear, state: S,
     pipeline: { renderImage, whiten, rotate, toJpeg, makePage, buildPdf, LONG_SIDE, JPEG_Q }   // exposed for the automated checks
   };
 })(window);

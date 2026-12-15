@@ -1,4 +1,4 @@
-/* wv.js  |  Build v9  |  updated 2026-12-14  |  v9: Add a scan is always in sight in the event cell dialog (Tony, 12/14/26: he saw the date signed and Mark received, saw no Add a scan, and closed the box). (1) The Copies on file block from wvpaper.js now shows for a form that can still be marked on paper, not only once it is marked or signed; its ctx carries mark (the form is not marked and not signed online in full) and part (partly signed online), and wvpaper.js Build v3 marks such a form received on paper when it saves a scan for it. (2) events.paper (the paper mark, unchanged) is exported for that, and for the form picker wvpaper.js now offers on an event. Nothing the signing page uses changes; waivers.html only loads this file under its new number. Build v8 notes: v8: paper with the date signed, the copies on file, and the rule for which forms a new event lists (Tony, 12/14/26). (1) Event cells open a dialog instead of a confirm: it says where the form stands, takes the paper mark with the date signed (required; the mark is { at, by, sAt }), and holds the Copies on file block from wvpaper.js. A paper copy can be recorded beside a form that was signed online; neither replaces the other, and the grid keeps the online line on top. A cell with a paper mark and no scan reads Scan needed. A paper Simunitions release or PSC Agreement still goes on the tracker as Received, now with the date signed, and taking the mark off takes that entry back while it is only Received. (2) Events made from this build on carry rules: 2. On those, a tracker form (Simunitions, PSC Agreement) is listed only for cadets who still need it: one that is good on the main Waiver Tracker either way, signed online or on paper, and not due for the re-sign at 18, is skipped with the reason onfile. Events made before this build keep the earlier rule (skipped only when signed online). A form marked as signed on paper stays in the cadet's packet like a signed one. (3) panel.copies(name, key, eventKey) lists every online copy of a form (the cadet's code, event packets, and earlier codes, read once per cadet by panel.loadOld), panel.copyPdf builds the PDF of one, and pPdf takes the status of an earlier code. (4) The panel hands its host to wvpaper.js and reads the scan list with every refresh; host.redraw, when the page gives one, redraws the tracker cells after it changes. (5) Deleting an event for good also removes the scans saved for that event's own forms. /waivers needs none of this and loads no new file. Build v7 notes: v7: paper marks on an event reach the signing page (Tony, 12/14/26: each cadet on the /waivers event list shows Complete or Incomplete, and a form turned in on paper counts). (1) The public event invite now carries, for each cadet, the forms marked as signed on paper (onPaper: the form keys only, never who took the paper or when), and the invite's fingerprint includes them, so a mark made before this build is written out the first time /admin or /sgt loads the events. A cadet with no paper mark reads exactly as before. (2) Marking or unmarking paper on the event grid rewrites the invite right away, so the signing page sees it the next time its list opens; if that write fails the next load of the events heals it. (3) eventCadetInvite passes onPaper along, and the new eventProgress(invite, signers) gives the signing page, for each cadet, the forms still to sign online, who is still needed, and whether the cadet is done: every form in the packet fully signed online or marked paper, the same rule as the tally on the event card. Nothing on /admin or /sgt looks or counts differently: status(), the grid, the tally, the tracker marks, and the PDFs are unchanged. Build v6 notes: v6: (1) The medical consent (medtrip) is for cadets under 18 only: a cadet 18 or older skips it (the cutoff was 21), because a parent cannot consent for an adult and the PSC Agreement already carries the cadet's own consent to emergency medical care. (2) The PSC Agreement (psc) can ride in an event packet like the Simunitions release: every cadet signs it again except those whose tracker entry came from online signing and is still good (not due for the re-sign at 18), and the event signature marks the tracker Received "Online: name" over any paper copy (EVENT_TRACKER is now sim and psc). (3) Packets reconcile themselves every time /admin or /sgt loads the events (evSync): each cadet's packet becomes what the rules say today (the forms on the event, the tracker, the cadet's age) under one hard rule, a form that already has a signature from that family never leaves the packet, so nothing already signed is hidden or lost. A cadet who has turned 18 moves to the adult packet only if the family has not started signing; a cadet the records now show as a minor always gets the minor packet, and a cadet whose birthdate cannot be seen keeps the age calls already made. Skipped when the tracker or Cadet Records cannot be read. The panel reads its status from the sealed entry, and the public invite is rewritten from it whenever the two differ (which also heals an invite a failed write left stale). (4) Admin: a Forms button on each open event edits which forms are on it, so the PSC Agreement can be added to an event already out. The grid shows a column for every form on the event or in any cadet's packet. (5) Approve card: when a cadet has no parent on file and two different parents signed, the first goes to the parent slot and the second to the second parent slot (they were both offered the first slot), and a second, different value for the same field starts unticked so it cannot silently replace the first. Update records now honors the ticks and the replace-a-parent choice: the handler looked the card up with closest('[data-wvocadet]'), which matched the button itself, so in Build v5 every listed item was written even when unticked and the replace choice was ignored. Every line on the card now carries its own field and value and the card carries the signed records it was built from, so only what is on screen is written or marked reviewed. Clear signatures (on a cadet code or an event) also removes the reviewed marks of the signatures it deletes, so what the family enters when signing again is offered (a phone keeps its signer token, so the second signing used to look already reviewed). (6) Clear signatures re-runs the packet rules for the event right away. (7) Tracker merges: a signature the tracker already holds from the same cadet code is not written again (a cadet who signed online as a minor and then turned 18 had it rewritten on every load), and an event's signature goes over the tracker only when it is the newer of the two, so a later paper re-sign at 18 or a later online signature stays. (8) Phone numbers are compared by their digits and written as 972-555-0101 (fmtPhone, samePhone): a number typed without dashes is no longer offered as a change on the approve card. (9) Home addresses: helpers for the four boxes on waivers.html Build v7 (addrParts, joinAddress, splitAddress, stateAbbr, zipOk); on the approve card the same address typed another way is not a change (addrKey), a street-only address that is the start of the one on file is not a change, and any other street-only address starts unticked. Build v5 notes: v5 (Tony's first live run of the Garland event): (1) capName(): names are saved and printed with the first letter of every word capitalized, however the family typed them (waivers.html Build v6 applies it before saving; the approve card applies it to names going into Cadet Records). (2) Test entries: a signer or cadet whose name has a word starting with "test", or a phone number with the 555 area code or 555-555-5555, is a test. Test signers show "(test)" in every status line, never mark the tracker Received, and never reach the Cadet Records card, so Tony can run a form through with a test family without touching real records. (3) The "New parent contacts" card is now "Cadet Records: changes from online signing": every sealed record from every code (onboarding and event packets) is read once on /admin and any value that differs from Cadet Records becomes a line to approve, checked by default: cadet phone, email, home address (new field), parent or second parent name, phone, email (the parent matched by name, or put into an empty slot; a third name gets a chooser), and the medical consent's address. Update records writes the checked values with records.save(obj, "Online: name") so roster.js VERSION 39 keeps the old values in the cadet's change history; Skip leaves the record alone. Records with nothing new are marked reviewed quietly. Build v4 notes: v4: event packets. One shared code per special event (first use: Active Shooter Simunitions Training at Garland ISD, 12/17/2026): /admin creates the event (title, date, location, forms, cadets from the active roster, closing day), every family enters the same code on /waivers, picks the cadet, and signs. Two new forms: gisd (the Garland ISD Training Center waiver, a flat PDF: the cadet signs its own lines and for a minor a parent or guardian signs an added line beneath; agency prefilled) and medtrip (Parent Permission / Consent to Medical Treatment, per trip: activity and date from the event, allergies / medical / medications box, address, two phone numbers; a parent signs for every cadet under 21). The Simunitions release (sim) can ride in the packet too: every cadet signs it again except those whose tracker entry already came from online signing, and the new online signature marks the tracker Received "Online: name" over any paper copy (the old entry kept under prev). A cadet who signs sim through their own code meanwhile is dropped from the packet (evSync). Event section (panel.events) on the Waiver Tracker (/admin) and the Waivers tab (/sgt): code, Copy link, Share, QR, per-cadet grid with Signed / Waiting / Paper / Not needed cells, paper marks by tap (both panels), Still missing filter; admin only: New event, Cadets (edit the list), PDF per cadet, All PDFs merged per form, Print still missing (letterhead PDF, CADET/EVENTWV V1), Clear signatures per cadet, Close / Reopen / Delete. decodeSigs now carries reg.cadet; eventStatus() groups signers by cadet and reuses status(). Needs roster.js VERSION 38 (esign.eventsGet/eventsMutate, node roster/wvEvents). The onboarding block names a Simunitions release signed through an event packet instead of showing it as waiting. Build v3 notes: v3: which paper Release of Liability version the family needs now comes from the online signing. waivers.html v3 asks every parent or guardian of a minor cadet which version applies (required, on the name screen) and stores the answer on their signing record (meta.liab); a tap on the finish screen updates it. status() returns liab: the latest parent answer (how: chosen), else, for families who signed before the question existed, the version the second-parent answer suggests (how: inferred), else adult for an adult cadet. panel.liabFor(name) hands it to the tracker dialogs on /admin and /sgt, which preselect a chosen version and say who chose it (an inferred one is only suggested, never preselected); the tracker row block names it while the paper release is still missing. Build v2 notes: v2: the /admin block lists who has signed, with Clear per person and Clear all, so someone who messed up can start over with the same code; clearing deletes those signatures and flips every tracker cell that had been auto-marked Received from them back to Missing (a cell already Filed is left alone and named in the toast). Build v1 notes: Online waiver signing (e-sign), shared by /waivers (public, no roster.js),
+/* wv.js  |  Build v10  |  updated 2026-12-15  |  v10: the event link is the catch-all, and a form completed online files itself (Tony, 12/15/26: "While a cadet and parent is doing event signatures, the waiver database should notice hey Addison is missing a photo release, let's go ahead and include that"; "Missing photo release would hold up complete as well since that's a main form"; "I agree paper forms should not hold up complete"; "Yes for auto file online forms"). (1) Catch-all: on every event whose code still works, a cadet's packet also takes each main form that can be signed online (ONLINE_KEYS: PSC Agreement, Photo Release, Simunitions) and that the main Waiver Tracker shows Missing or due for the re-sign at 18, whether or not the form is ticked on the event (evCadetForms, evNeedsMain). Such a form is kept in c.extra, beside c.forms, and every reader takes the two together (evPk, exported as packetForms): it counts toward Complete like any form of the packet, it is dropped again while unsigned once the tracker has the form, and once anyone has signed it, it moves into c.forms and never leaves. c.forms alone stays exactly what a page still running the older wv.js works out, so such a page (a browser tab left open since before this build) finds nothing to change and does not take the extra forms back off. The Photo Release joins EVENT_TRACKER, so an event signature marks the tracker, Clear signatures takes that mark back, and a paper mark made on the event reaches the tracker, as for the other two. Only a page that can read Cadet Records decides this, only for a cadet on the active roster, and an event whose code has expired keeps the list it had. A cell of such a form that a cadet does not need reads Not needed, already on file (evWhy); the New event form, the Forms editor and the line at the top of the event section say what the link now does. (2) Paper forms: the packet also carries the paper forms the tracker shows Missing or due for the re-sign at 18 (c.paper: Training Center, Release of Liability, and the Permission for Medical Treatment unless the packet has the event's own medical consent, which is the same form). eventCadetInvite passes them on, so the finish screen of /waivers lists them under Still needed on paper and a parent is asked which Release of Liability applies, exactly as under a cadet's own code. They never hold up Complete. evPacketKey adds the list only when there is one, so a packet with nothing owed reads as before. liabFor also looks at the answers given under event codes. (3) Auto-file: pMerge and evMerge write the tracker entry as Filed (fAt = the day the last signature came in, fBy 'Online signing', auto:1). pAutoFile, run after them on every load, does the same for what is already on the tracker as Received from online signing; it leaves a mark an advisor un-filed (noAuto, set by admin.html Build v66) and a mark made by a test signer. A form completed when the cadet was already 18, without the cadet's own signature made at 18 or older (a Simunitions release a parent signed alone, under a packet or code made while the cadet was a minor), does not file itself: it is marked Received, as before this build, with look:1 (pNeedsLook; pLooksOdd for marks already on the tracker). Clear and Clear signatures take a mark that filed itself back like a Received one; a mark an advisor filed by hand stays, as before. (4) After an independent review the same night: a cadet who is 18 by Cadet Records on a packet that stays on the minor rules gets no catch-all forms and no paper list (evPacketNow); an event whose code no longer works gains nothing and drops what the tracker now has; and evLoad runs evSync once more when evMerge marked something, so a form signed on one event comes off the cadet's list on another in the same load. BUILD is exported. Build v9 notes: v9: Add a scan is always in sight in the event cell dialog (Tony, 12/14/26: he saw the date signed and Mark received, saw no Add a scan, and closed the box). (1) The Copies on file block from wvpaper.js now shows for a form that can still be marked on paper, not only once it is marked or signed; its ctx carries mark (the form is not marked and not signed online in full) and part (partly signed online), and wvpaper.js Build v3 marks such a form received on paper when it saves a scan for it. (2) events.paper (the paper mark, unchanged) is exported for that, and for the form picker wvpaper.js now offers on an event. Nothing the signing page uses changes; waivers.html only loads this file under its new number. Build v8 notes: v8: paper with the date signed, the copies on file, and the rule for which forms a new event lists (Tony, 12/14/26). (1) Event cells open a dialog instead of a confirm: it says where the form stands, takes the paper mark with the date signed (required; the mark is { at, by, sAt }), and holds the Copies on file block from wvpaper.js. A paper copy can be recorded beside a form that was signed online; neither replaces the other, and the grid keeps the online line on top. A cell with a paper mark and no scan reads Scan needed. A paper Simunitions release or PSC Agreement still goes on the tracker as Received, now with the date signed, and taking the mark off takes that entry back while it is only Received. (2) Events made from this build on carry rules: 2. On those, a tracker form (Simunitions, PSC Agreement) is listed only for cadets who still need it: one that is good on the main Waiver Tracker either way, signed online or on paper, and not due for the re-sign at 18, is skipped with the reason onfile. Events made before this build keep the earlier rule (skipped only when signed online). A form marked as signed on paper stays in the cadet's packet like a signed one. (3) panel.copies(name, key, eventKey) lists every online copy of a form (the cadet's code, event packets, and earlier codes, read once per cadet by panel.loadOld), panel.copyPdf builds the PDF of one, and pPdf takes the status of an earlier code. (4) The panel hands its host to wvpaper.js and reads the scan list with every refresh; host.redraw, when the page gives one, redraws the tracker cells after it changes. (5) Deleting an event for good also removes the scans saved for that event's own forms. /waivers needs none of this and loads no new file. Build v7 notes: v7: paper marks on an event reach the signing page (Tony, 12/14/26: each cadet on the /waivers event list shows Complete or Incomplete, and a form turned in on paper counts). (1) The public event invite now carries, for each cadet, the forms marked as signed on paper (onPaper: the form keys only, never who took the paper or when), and the invite's fingerprint includes them, so a mark made before this build is written out the first time /admin or /sgt loads the events. A cadet with no paper mark reads exactly as before. (2) Marking or unmarking paper on the event grid rewrites the invite right away, so the signing page sees it the next time its list opens; if that write fails the next load of the events heals it. (3) eventCadetInvite passes onPaper along, and the new eventProgress(invite, signers) gives the signing page, for each cadet, the forms still to sign online, who is still needed, and whether the cadet is done: every form in the packet fully signed online or marked paper, the same rule as the tally on the event card. Nothing on /admin or /sgt looks or counts differently: status(), the grid, the tally, the tracker marks, and the PDFs are unchanged. Build v6 notes: v6: (1) The medical consent (medtrip) is for cadets under 18 only: a cadet 18 or older skips it (the cutoff was 21), because a parent cannot consent for an adult and the PSC Agreement already carries the cadet's own consent to emergency medical care. (2) The PSC Agreement (psc) can ride in an event packet like the Simunitions release: every cadet signs it again except those whose tracker entry came from online signing and is still good (not due for the re-sign at 18), and the event signature marks the tracker Received "Online: name" over any paper copy (EVENT_TRACKER is now sim and psc). (3) Packets reconcile themselves every time /admin or /sgt loads the events (evSync): each cadet's packet becomes what the rules say today (the forms on the event, the tracker, the cadet's age) under one hard rule, a form that already has a signature from that family never leaves the packet, so nothing already signed is hidden or lost. A cadet who has turned 18 moves to the adult packet only if the family has not started signing; a cadet the records now show as a minor always gets the minor packet, and a cadet whose birthdate cannot be seen keeps the age calls already made. Skipped when the tracker or Cadet Records cannot be read. The panel reads its status from the sealed entry, and the public invite is rewritten from it whenever the two differ (which also heals an invite a failed write left stale). (4) Admin: a Forms button on each open event edits which forms are on it, so the PSC Agreement can be added to an event already out. The grid shows a column for every form on the event or in any cadet's packet. (5) Approve card: when a cadet has no parent on file and two different parents signed, the first goes to the parent slot and the second to the second parent slot (they were both offered the first slot), and a second, different value for the same field starts unticked so it cannot silently replace the first. Update records now honors the ticks and the replace-a-parent choice: the handler looked the card up with closest('[data-wvocadet]'), which matched the button itself, so in Build v5 every listed item was written even when unticked and the replace choice was ignored. Every line on the card now carries its own field and value and the card carries the signed records it was built from, so only what is on screen is written or marked reviewed. Clear signatures (on a cadet code or an event) also removes the reviewed marks of the signatures it deletes, so what the family enters when signing again is offered (a phone keeps its signer token, so the second signing used to look already reviewed). (6) Clear signatures re-runs the packet rules for the event right away. (7) Tracker merges: a signature the tracker already holds from the same cadet code is not written again (a cadet who signed online as a minor and then turned 18 had it rewritten on every load), and an event's signature goes over the tracker only when it is the newer of the two, so a later paper re-sign at 18 or a later online signature stays. (8) Phone numbers are compared by their digits and written as 972-555-0101 (fmtPhone, samePhone): a number typed without dashes is no longer offered as a change on the approve card. (9) Home addresses: helpers for the four boxes on waivers.html Build v7 (addrParts, joinAddress, splitAddress, stateAbbr, zipOk); on the approve card the same address typed another way is not a change (addrKey), a street-only address that is the start of the one on file is not a change, and any other street-only address starts unticked. Build v5 notes: v5 (Tony's first live run of the Garland event): (1) capName(): names are saved and printed with the first letter of every word capitalized, however the family typed them (waivers.html Build v6 applies it before saving; the approve card applies it to names going into Cadet Records). (2) Test entries: a signer or cadet whose name has a word starting with "test", or a phone number with the 555 area code or 555-555-5555, is a test. Test signers show "(test)" in every status line, never mark the tracker Received, and never reach the Cadet Records card, so Tony can run a form through with a test family without touching real records. (3) The "New parent contacts" card is now "Cadet Records: changes from online signing": every sealed record from every code (onboarding and event packets) is read once on /admin and any value that differs from Cadet Records becomes a line to approve, checked by default: cadet phone, email, home address (new field), parent or second parent name, phone, email (the parent matched by name, or put into an empty slot; a third name gets a chooser), and the medical consent's address. Update records writes the checked values with records.save(obj, "Online: name") so roster.js VERSION 39 keeps the old values in the cadet's change history; Skip leaves the record alone. Records with nothing new are marked reviewed quietly. Build v4 notes: v4: event packets. One shared code per special event (first use: Active Shooter Simunitions Training at Garland ISD, 12/17/2026): /admin creates the event (title, date, location, forms, cadets from the active roster, closing day), every family enters the same code on /waivers, picks the cadet, and signs. Two new forms: gisd (the Garland ISD Training Center waiver, a flat PDF: the cadet signs its own lines and for a minor a parent or guardian signs an added line beneath; agency prefilled) and medtrip (Parent Permission / Consent to Medical Treatment, per trip: activity and date from the event, allergies / medical / medications box, address, two phone numbers; a parent signs for every cadet under 21). The Simunitions release (sim) can ride in the packet too: every cadet signs it again except those whose tracker entry already came from online signing, and the new online signature marks the tracker Received "Online: name" over any paper copy (the old entry kept under prev). A cadet who signs sim through their own code meanwhile is dropped from the packet (evSync). Event section (panel.events) on the Waiver Tracker (/admin) and the Waivers tab (/sgt): code, Copy link, Share, QR, per-cadet grid with Signed / Waiting / Paper / Not needed cells, paper marks by tap (both panels), Still missing filter; admin only: New event, Cadets (edit the list), PDF per cadet, All PDFs merged per form, Print still missing (letterhead PDF, CADET/EVENTWV V1), Clear signatures per cadet, Close / Reopen / Delete. decodeSigs now carries reg.cadet; eventStatus() groups signers by cadet and reuses status(). Needs roster.js VERSION 38 (esign.eventsGet/eventsMutate, node roster/wvEvents). The onboarding block names a Simunitions release signed through an event packet instead of showing it as waiting. Build v3 notes: v3: which paper Release of Liability version the family needs now comes from the online signing. waivers.html v3 asks every parent or guardian of a minor cadet which version applies (required, on the name screen) and stores the answer on their signing record (meta.liab); a tap on the finish screen updates it. status() returns liab: the latest parent answer (how: chosen), else, for families who signed before the question existed, the version the second-parent answer suggests (how: inferred), else adult for an adult cadet. panel.liabFor(name) hands it to the tracker dialogs on /admin and /sgt, which preselect a chosen version and say who chose it (an inferred one is only suggested, never preselected); the tracker row block names it while the paper release is still missing. Build v2 notes: v2: the /admin block lists who has signed, with Clear per person and Clear all, so someone who messed up can start over with the same code; clearing deletes those signatures and flips every tracker cell that had been auto-marked Received from them back to Missing (a cell already Filed is left alone and named in the toast). Build v1 notes: Online waiver signing (e-sign), shared by /waivers (public, no roster.js),
    /sgt, and /admin. Holds everything the three pages must agree on: the code recipe, the three online forms (wording,
    who signs, PDF field maps), the signature status rules, the envelope format, the PDF filling, and the panel block that
    /sgt and /admin show on each tracker row (code, status, Copy link, Share, QR, admin PDFs and contact merge).
@@ -30,7 +30,10 @@
   const DAYS = 30;
   // Build v4: event packets. gisd and medtrip exist only inside an event code; sim is shared with the onboarding set.
   const EVENT_KEYS = ['gisd', 'medtrip', 'sim', 'psc'];   // Build v6: the PSC Agreement can ride in an event packet
-  const EVENT_TRACKER = { sim: 'sim', psc: 'psc' };   // event forms that are also tracker waivers: the event signature overrides paper
+  const EVENT_TRACKER = { sim: 'sim', psc: 'psc', photo: 'photo' };   // event forms that are also tracker waivers: the event signature overrides paper (v10: the Photo Release, which reaches an event through the catch-all)
+  const BUILD = 10;
+  const AUTO_BY = 'Online signing';   // v10: fBy of a tracker entry that filed itself when the last online signature came in
+  const EV_CATCH_NOTE = 'A main form a cadet still owes that can be signed online (PSC Agreement, Photo Release, Simunitions) is added to that cadet\'s list by itself, on every event.';   // v10
   const DEFAULT_AGENCY = 'Richardson Police Department Public Safety Cadets';
   const GISD_LOCATION = 'Garland ISD Training Center, 1821 Old Gate Lane, Garland, TX 75042';
   const CONSENT = 'I agree to sign these forms electronically. My electronic signature has the same force and effect as my handwritten signature, and I can download a copy of what I sign.';
@@ -301,7 +304,7 @@
   function fmtIsoUS(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? (Number(m[2]) + '/' + Number(m[3]) + '/' + m[1]) : String(iso || ''); }
   function fmtIsoLong(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); if (!m) return String(iso || ''); return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); }
   function eventCadetInvite(ev, c) {
-    return { v: 2, kind: 'event', cadet: c.name, adult: !!c.adult, forms: (c.forms || []).filter(k => FORMS[k]), paper: [],
+    return { v: 2, kind: 'event', cadet: c.name, adult: !!c.adult, forms: evPk(c).filter(k => FORMS[k]), paper: ((c && c.paper) || []).filter(k => PAPER[k]),   // v10: forms = the packet plus the main forms the catch-all added; paper = the paper forms the tracker shows this cadet still owes (the finish screen lists them; they are not part of Complete)
       onPaper: ((c && c.onPaper) || []).filter(k => FORMS[k]),   // v7: the forms marked as signed on paper for this cadet (keys from the public invite)
       event: { key: ev.key || '', title: ev.title || '', date: ev.date || '', dateUS: fmtIsoUS(ev.date || ''), location: ev.location || '', agency: ev.agency || DEFAULT_AGENCY },
       parent: {}, parent2: {}, cadetPhone: '', cadetEmail: '' };
@@ -475,8 +478,10 @@
     }
     await pMerge();
     await evLoad();   // v4: event packets (codes, statuses, packet sync, tracker override)
+    await pAutoFile();   // v10: what is already Received from online signing files itself too
   }
-  // Mark Received in the tracker for every online form that now has all its signatures. The decision is made
+  // Mark the tracker for every online form that now has all its signatures: Filed (v10: a form completed online files
+  // itself; it was Received before, waiting for an advisor to file it). The decision is made
   // inside the mutate, against the freshly read tracker, so a mark made from the other panel (or a paper mark)
   // is never overwritten and nothing is marked twice.
   async function pMerge() {
@@ -497,7 +502,10 @@
           const stt = RPDRoster.waivers.status(x.k, c[x.k], rec.waiverSet, rec.dob);
           if (stt.state !== 'missing' && stt.state !== 'resign') return;   // paper, or already marked (from either panel)
           const prev = c[x.k];
-          c[x.k] = { s: 'received', rAt: dateIso(x.f.at), rBy: 'Online: ' + x.f.by.join(', '), at: Date.now(), via: 'online', wvId: x.id, prev: (prev && prev.s) ? prev : undefined };
+          x.look = pNeedsLook(x.name, x.f);
+          c[x.k] = x.look
+            ? { s: 'received', rAt: dateIso(x.f.at), rBy: 'Online: ' + x.f.by.join(', '), look: 1, at: Date.now(), via: 'online', wvId: x.id, prev: (prev && prev.s) ? prev : undefined }   // v10: waits for an advisor (see pNeedsLook)
+            : { s: 'filed', rAt: dateIso(x.f.at), rBy: 'Online: ' + x.f.by.join(', '), fAt: dateIso(x.f.at), fBy: AUTO_BY, auto: 1, at: Date.now(), via: 'online', wvId: x.id, prev: (prev && prev.s) ? prev : undefined };   // v10: filed as of the day the last signature came in
           obj.cadets[x.name] = c; done.push(x);
         });
         return done.length ? undefined : false;   // nothing to write: skip the save
@@ -505,7 +513,57 @@
     } catch (e) { return; }
     if (!done.length) return;
     if (P.host.rerender) await P.host.rerender();
-    if (P.host.toast) P.host.toast(done.length === 1 ? 'Online signature received: ' + FORMS[done[0].k].short + ' for ' + done[0].name : done.length + ' online signatures received');
+    if (P.host.toast) P.host.toast(pDoneMsg(done, false));
+  }
+  // v10: what the toast says once online forms were marked: filed, or waiting for an advisor (pNeedsLook)
+  function pDoneMsg(done, onEvents) {
+    const w = done.filter(x => x.look).length, f = done.length - w, where = onEvents ? ' on events' : '';
+    if (done.length === 1) return (w ? 'Signed online, waiting for an advisor: ' : 'Signed online and filed: ') + FORMS[done[0].k].short + ' for ' + done[0].name + (onEvents ? ' (' + done[0].ev.title + ')' : '');
+    if (!f) return w + ' forms signed online' + where + ', waiting for an advisor';
+    return f + (f === 1 ? ' form' : ' forms') + ' signed online' + where + ' and filed' + (w ? ', ' + w + ' waiting for an advisor' : '');
+  }
+  /* v10: a completed online form that waits for an advisor instead of filing itself. The cadet was 18 or older on the day
+     the last signature came in, and the cadet's own signature made at 18 or older is not on it: a Simunitions release a
+     parent signed alone, or a form the cadet signed before the birthday, under an event packet or a code made while the
+     cadet was a minor. A parent cannot sign for an adult, so the mark is Received, as every online mark was before this
+     build, with look:1, and an advisor decides. It takes a birthdate in Cadet Records to tell; without one the form files.
+     pLooksOdd asks the same of a mark already on the tracker, which only says who signed (rBy) and when it was
+     completed (rAt). */
+  function pB18(name) { try { const rec = P.host.rec(name) || {}; return rec.dob ? isoAddYears(rec.dob, 18) : null; } catch (e) { return null; } }
+  function pNeedsLook(name, f) {
+    const b18 = pB18(name); if (!b18 || !f || dateIso(f.at) < b18) return false;
+    const own = f.signed && f.signed.cadet;
+    return !own || dateIso(own.at) < b18;
+  }
+  function pLooksOdd(name, e) {
+    const b18 = pB18(name); if (!b18 || !e || !e.rAt || String(e.rAt) < b18) return false;
+    return !String(e.rBy || '').replace(/^Online:\s*/, '').split(/,\s*/).some(n => normName(n) === normName(name));
+  }
+  /* v10: a form completed online files itself (Tony, 12/15/26: "if someone completes it online, I think it should be auto
+     filed"; "Yes for auto file online forms"). pMerge and evMerge write Filed from now on. This pass brings along what is
+     already on the tracker as Received from online signing: marked before this build, or by a page still running the older
+     file. The entry keeps its date (rAt, the day the last signature came in, which the re-sign at 18 check goes by) and
+     takes it as its filed date. Left alone: a mark an advisor un-filed (noAuto; or still carrying auto, when it was un-filed
+     on an admin page from before Build v66), a mark made by a test signer or for a test cadet, and a mark that waits for
+     an advisor (look; one already on the tracker that fits pLooksOdd gets the flag here and stays Received). The decision
+     is made inside the mutate, against the freshly read tracker; nothing is saved when there is nothing to change. */
+  async function pAutoFile() {
+    let n = 0;
+    try {
+      await RPDRoster.waivers.mutate(obj => {
+        Object.keys(obj.cadets || {}).forEach(name => {
+          const c = obj.cadets[name]; if (!c || typeof c !== 'object') return;
+          Object.keys(c).forEach(k => {
+            const e = c[k]; if (!e || e.via !== 'online' || e.s !== 'received' || e.noAuto || e.auto || e.look) return;   // auto on a Received entry: it filed itself once and an advisor un-filed it on a page from before Build v66
+            if (isTestName(name) || isTestName(e.rBy)) return;
+            if (pLooksOdd(name, e)) { e.look = 1; n++; return; }   // completed when the cadet was 18 or older, without the cadet's own signature: it stays Received for an advisor
+            e.s = 'filed'; e.fAt = e.rAt || dateIso(); e.fBy = AUTO_BY; e.auto = 1; e.at = Date.now(); n++;
+          });
+        });
+        return n ? undefined : false;
+      });
+    } catch (e) { return; }
+    if (n && P.host.rerender) await P.host.rerender();
   }
   function pForms(name) {   // which online forms this cadet still needs, from the tracker
     const sum = P.host.sum(name); if (!sum) return [];
@@ -631,7 +689,7 @@
         ONLINE_KEYS.forEach(k => {
           const e = c[k]; if (!e || e.via !== 'online' || e.wvId !== st._id) return;
           if (next.forms[k] && next.forms[k].complete) return;
-          if (e.s === 'filed') { filed.push(FORMS[k].short); return; }
+          if (e.s === 'filed' && !(e.auto && e.fBy === AUTO_BY)) { filed.push(FORMS[k].short); return; }   // v10: a mark that filed itself goes back with its signatures; one an advisor filed by hand stays
           let prev = e.prev; while (prev && prev.via === 'online' && prev.wvId === st._id) prev = prev.prev;   // never fall back onto a mark from this same code
           if (prev && prev.s) c[k] = prev; else delete c[k];
           revert.push(k);
@@ -877,10 +935,27 @@
       return stt.state === 'received' || stt.state === 'filed';
     } catch (e) { return false; }
   }
+  // v10: the pieces the catch-all goes by. Cadet Records readable on this page; an event whose code still works; and the main
+  // Waiver Tracker's word on one of a cadet's main forms (true when it is Missing or due for the re-sign at 18).
+  function evRecsOk() { try { return !!(RPDRoster.records && RPDRoster.records.isUnlocked && RPDRoster.records.isUnlocked()); } catch (e) { return false; } }
+  function evLive(ev) { return !!ev && !ev.closed && !(ev.exp && Date.now() > ev.exp); }
+  function evNeedsMain(name, k, tr) {
+    try { const rec = P.host.rec(name) || {}; const stt = RPDRoster.waivers.status(k, evTrackerEntry(name, k, tr), rec.waiverSet, rec.dob); return stt.state === 'missing' || stt.state === 'resign'; } catch (e) { return false; }
+  }
+  // v10: why a form is not in a cadet's packet: the reason kept with the packet, or, for a main form that rides on events
+  // through the catch-all, "on file" when the main Waiver Tracker has it.
+  function evWhy(ev, name, k) {
+    const why = ((((ev && ev.cadets) || {})[name] || {}).skip || {})[k]; if (why) return why;
+    try { if (ONLINE_KEYS.includes(k)) { const cell = ((P.host.sum(name) || {}).cells || {})[k]; if (cell && (cell.state === 'received' || cell.state === 'filed')) return 'onfile'; } } catch (e) { }
+    return '';
+  }
+  // v10: a cadet's whole list on an event: the packet's own forms plus the main forms the catch-all added (c.extra). Every
+  // reader goes through this. c.forms alone is what a page running an older wv.js still works out by itself.
+  function evPk(c) { const a = (c && c.forms) || [], x = (c && c.extra) || []; return x.length ? evOrder(a.concat(x)) : a; }
   // Canonical order for packet forms and grid columns: the EVENT_KEYS order, anything else after it.
   function evOrder(keys) { const set = new Set(keys); return EVENT_KEYS.filter(k => set.has(k)).concat(Array.from(set).filter(k => !EVENT_KEYS.includes(k))); }
   // Every form on the event or in any cadet's packet (a signed form stays in a packet even after it is taken off the event).
-  function evCols(ev) { const all = (ev.forms || []).slice(); Object.values(ev.cadets || {}).forEach(c => ((c && c.forms) || []).forEach(k => { if (!all.includes(k)) all.push(k); })); return evOrder(all).filter(k => FORMS[k]); }
+  function evCols(ev) { const all = (ev.forms || []).slice(); Object.values(ev.cadets || {}).forEach(c => evPk(c).forEach(k => { if (!all.includes(k)) all.push(k); })); return evOrder(all).filter(k => FORMS[k]); }   // v10: evPk, so a form the catch-all added gets its column
   // Which of the event's forms a cadet needs, and why any are skipped: a tracker form already signed online ('online'), the
   // medical consent for a cadet 18 or older ('adult'; a parent cannot consent for an adult, and the PSC Agreement carries the
   // cadet's own consent to emergency care). Older entries may carry 'age' (21 or older) from Build v4 and v5.
@@ -898,7 +973,28 @@
       if (k === 'medtrip' && (known ? isAtLeast(rec.dob, 18) : wasSkipped)) { skip[k] = 'adult'; return; }
       forms.push(k);
     });
-    return { adult: known ? !!(sum.age && sum.age.adult) : !!(cur && cur.adult), forms: evOrder(forms), skip };
+    /* v10, the catch-all (Tony, 12/15/26: the event link signs what the event needs and also catches any other form the
+       cadet still owes). extra: each main form that can be signed online and that the main Waiver Tracker shows Missing or
+       due for the re-sign at 18, ticked on the event or not. paper: the paper forms still owed, so the finish screen can
+       list them (the Permission for Medical Treatment is left off when the packet has the event's own medical consent,
+       which is the same form signed for this activity). Both are decided only where Cadet Records can be read, for a cadet
+       on the active roster, on an event whose code still works. On an event whose code no longer works nothing is added,
+       and a form the tracker has by now comes off; a page that cannot tell (no Cadet Records, a name not on the roster)
+       neither adds nor takes away. forms itself is worked out exactly as before. */
+    let extra = [], paper = [];
+    if (evLive(ev) && evRecsOk() && evActive().some(p => p.name === name)) {
+      extra = ONLINE_KEYS.filter(k => FORMS[k] && !forms.includes(k) && !skip[k] && evNeedsMain(name, k, tr));
+      paper = PAPER_KEYS.filter(k => PAPER[k] && evNeedsMain(name, k, tr));
+    } else if (cur) {
+      const can = evRecsOk() && evActive().some(p => p.name === name);   // an event whose code no longer works: nothing is added, and what the tracker now has comes off
+      extra = (cur.extra || []).filter(k => ONLINE_KEYS.includes(k) && FORMS[k] && !forms.includes(k) && !skip[k] && (!can || evNeedsMain(name, k, tr)));
+      paper = (cur.paper || []).filter(k => PAPER[k] && (!can || evNeedsMain(name, k, tr)));
+    }
+    paper = paper.filter(k => !(k === 'med' && forms.includes('medtrip')));
+    const out = { adult: known ? !!(sum.age && sum.age.adult) : !!(cur && cur.adult), forms: evOrder(forms), skip };
+    if (extra.length) out.extra = extra;
+    if (paper.length) out.paper = paper;
+    return out;
   }
   // The forms that already carry a signature from this cadet's family in this event, whatever the packet says now.
   function evSignedForms(st, name) {
@@ -915,9 +1011,19 @@
     const adult = fresh.adult ? (!!cur.adult || signed.size === 0) : false;
     const forms = evOrder(fresh.forms.concat(Array.from(signed)));
     const skip = {}; (ev.forms || []).forEach(k => { if (!forms.includes(k) && fresh.skip[k]) skip[k] = fresh.skip[k]; });
-    return { adult, forms, skip };
+    const out = { adult, forms, skip };
+    // v10: Cadet Records say 18 or older, and the packet stays on the minor rules the family began signing under. The forms
+    // such a cadet owes are for the cadet to sign as an adult (alone, and the adult Release of Liability), which a minor
+    // packet cannot ask for, so the catch-all leaves this cadet to the main tracker and the cadet's own code.
+    const minorNow18 = !!fresh.adult && !adult;
+    const extra = minorNow18 ? [] : (fresh.extra || []).filter(k => !forms.includes(k));   // v10: a catch-all form someone has signed (or that was marked paper) is in forms by now, and stays there
+    const paper = minorNow18 ? [] : (fresh.paper || []).filter(k => !(k === 'med' && forms.includes('medtrip')));   // v10: the paper forms still owed ride along; they are never part of Complete
+    if (extra.length) out.extra = extra;
+    if (paper.length) out.paper = paper;
+    return out;
   }
-  function evPacketKey(c) { const sk = (c && c.skip) || {}; return JSON.stringify([!!(c && c.adult), (c && c.forms) || [], Object.keys(sk).sort().map(k => [k, sk[k]])]); }
+  // v10: the catch-all forms and the paper forms still owed are part of the fingerprint only when there are any, so a packet with none reads exactly as before
+  function evPacketKey(c) { const sk = (c && c.skip) || {}; const row = [!!(c && c.adult), (c && c.forms) || [], Object.keys(sk).sort().map(k => [k, sk[k]])]; const ex = ((c && c.extra) || []).slice().sort(), pp = ((c && c.paper) || []).slice().sort(); if (ex.length || pp.length) row.push(ex, pp); return JSON.stringify(row); }
   function evInviteKey(inv) {
     // v7: a cadet with forms marked paper adds them to the fingerprint; a cadet with none reads exactly as before
     const cadets = ((inv && inv.cadets) || []).filter(c => c && c.name).map(c => { const row = [c.name, evPacketKey(c)]; if (c.onPaper && c.onPaper.length) row.push(c.onPaper.slice().sort()); return row; }).sort((a, b) => a[0].localeCompare(b[0]));
@@ -961,7 +1067,7 @@
         evSetStatus(ev.key, await decodeSigs(raw, d.key));
       } catch (e) { E.st[ev.key] = null; }
     }
-    await evSync(); await evMerge();
+    await evSync(); if (await evMerge()) await evSync();   // v10: a catch-all form just signed on one event comes off the cadet's list on any other event in this same load
   }
   /* Build v6. Runs on every load of the events (and after the Forms editor saves). For each open event whose signatures were
      read: (1) every cadet's packet is brought to what the rules say now (evPacketNow), which adds a form newly put on the
@@ -1002,8 +1108,9 @@
     if (changes.length) { const n = new Set(changes.map(x => x.key + '|' + x.name)).size; evToast('Event packets updated for ' + n + (n === 1 ? ' cadet' : ' cadets')); }
     return ran;
   }
-  // Every tracker waiver that an event packet carries (the Simunitions release) and now has all its signatures is marked
-  // Received on the tracker as "Online: name", over whatever was there (paper included); the old entry stays under prev.
+  // Every tracker waiver that an event packet carries (Simunitions, the PSC Agreement, and from v10 the Photo Release) and
+  // now has all its signatures is marked on the tracker as "Online: name", over whatever was there (paper included); the old
+  // entry stays under prev. v10: the mark is Filed (a form completed online files itself); it was Received before.
   async function evMerge() {
     if (!E.data) return;
     const cand = [];
@@ -1021,7 +1128,10 @@
           if (cur && cur.via === 'online' && cur.wvId === x.id) return;   // already recorded from this event
           const curOn = (cur && (cur.s === 'received' || cur.s === 'filed')) ? String(cur.rAt || cur.fAt || '') : ''; const signedOn = dateIso(x.f.at);
           if (curOn && (curOn > signedOn || (curOn === signedOn && cur.via === 'online'))) return;   // v6: what the tracker holds is newer than this event's signature (a re-sign at 18, a later code): it stays
-          c[tk] = { s: 'received', rAt: dateIso(x.f.at), rBy: 'Online: ' + x.f.by.join(', '), at: Date.now(), via: 'online', wvId: x.id, ev: x.ev.key, prev: (cur && cur.s) ? cur : undefined };
+          x.look = pNeedsLook(x.name, x.f);
+          c[tk] = x.look
+            ? { s: 'received', rAt: dateIso(x.f.at), rBy: 'Online: ' + x.f.by.join(', '), look: 1, at: Date.now(), via: 'online', wvId: x.id, ev: x.ev.key, prev: (cur && cur.s) ? cur : undefined }   // v10: waits for an advisor (see pNeedsLook)
+            : { s: 'filed', rAt: dateIso(x.f.at), rBy: 'Online: ' + x.f.by.join(', '), fAt: dateIso(x.f.at), fBy: AUTO_BY, auto: 1, at: Date.now(), via: 'online', wvId: x.id, ev: x.ev.key, prev: (cur && cur.s) ? cur : undefined };   // v10: filed as of the day the last signature came in
           obj.cadets[x.name] = c; done.push(x);
         });
         return done.length ? undefined : false;
@@ -1029,7 +1139,8 @@
     } catch (e) { return; }
     if (!done.length) return;
     if (P.host.rerender) await P.host.rerender();
-    evToast(done.length === 1 ? 'Online signature received: ' + FORMS[done[0].k].short + ' for ' + done[0].name + ' (' + done[0].ev.title + ')' : done.length + ' online signatures received from event packets');
+    evToast(pDoneMsg(done, true));
+    return true;   // v10: the tracker changed, so evLoad brings the event lists up to it in the same load
   }
   async function evCreate(vals) {
     const code = newCode(); const d = await derive(code); P.memo[code] = d;
@@ -1108,7 +1219,7 @@
         Object.keys(EVENT_TRACKER).forEach(k => {
           const tk = EVENT_TRACKER[k]; const e = c[tk]; if (!e || e.via !== 'online' || e.wvId !== id) return;
           if (next && next.forms[k] && next.forms[k].complete) return;
-          if (e.s === 'filed') { filed.push(FORMS[k].short); return; }
+          if (e.s === 'filed' && !(e.auto && e.fBy === AUTO_BY)) { filed.push(FORMS[k].short); return; }   // v10: a mark that filed itself goes back with its signatures; one an advisor filed by hand stays
           let prev = e.prev; while (prev && prev.via === 'online' && prev.wvId === id) prev = prev.prev;
           if (prev && prev.s) c[tk] = prev; else delete c[tk];
           revert.push(k);
@@ -1188,7 +1299,7 @@
     const doneSet = new Set(); let missing = 0;
     Object.keys(ev.cadets || {}).forEach(name => {
       const c = ev.cadets[name] || {}; const cs = st && st.cadets[name];
-      const ok = (c.forms || []).every(k => (((ev.paper || {})[name] || {})[k]) || (cs && cs.forms[k] && cs.forms[k].complete));
+      const ok = evPk(c).every(k => (((ev.paper || {})[name] || {})[k]) || (cs && cs.forms[k] && cs.forms[k].complete));   // v10: evPk, the catch-all forms count toward Complete (Tony, 12/15/26)
       if (ok) doneSet.add(name); else missing++;
     });
     return { doneSet, done: doneSet.size, missing };
@@ -1240,7 +1351,7 @@
     if (!miss.length) para('Nothing is missing.', FI, 9.5);
     miss.forEach(name => {
       const c = ev.cadets[name] || {}; const cs = st.cadets[name];
-      const items = (c.forms || []).filter(k => !(((ev.paper || {})[name] || {})[k]) && !(cs && cs.forms[k] && cs.forms[k].complete)).map(k => {
+      const items = evPk(c).filter(k => !(((ev.paper || {})[name] || {})[k]) && !(cs && cs.forms[k] && cs.forms[k].complete)).map(k => {
         const f = cs && cs.forms[k]; let label = FORMS[k].title;
         if (f && Object.keys(f.signed).length) label += ' (signed by ' + Object.keys(f.signed).map(r => f.signed[r].name).join(', ') + '; waiting on ' + f.waiting.map(roleLabel).join(' and ') + ')';
         else if (f) label += ' (needs ' + f.needed.map(roleLabel).join(' and ') + ')';
@@ -1273,7 +1384,7 @@
     if (!P.ready) return '';
     if (!E.data) return P.host.admin ? '<div class="wve"><div class="wve-head"><span class="wvo-l">Event waivers</span><span class="wvo-muted">' + (E.err ? 'Could not read the events right now.' : 'Not available: this page needs roster.js VERSION 38 or later.') + '</span></div></div>' : '';
     const evs = Object.values(E.data.events || {}).filter(ev => ev && ev.key).sort((a, b) => (!!a.closed === !!b.closed) ? String(b.date || '').localeCompare(String(a.date || '')) : (a.closed ? 1 : -1));
-    let html = '<div class="wve"><div class="wve-head"><span class="wvo-l">Event waivers</span><span class="wvo-muted">One shared code per special event: every family enters it at rpdcadets.com/waivers, picks the cadet, and signs.</span>' + (P.host.admin ? `<button type="button" class="wvo-btn gen" data-wve="newform">${E.form ? 'Cancel' : 'New event'}</button>` : '') + '</div>';
+    let html = '<div class="wve"><div class="wve-head"><span class="wvo-l">Event waivers</span><span class="wvo-muted">One shared code per special event: every family enters it at rpdcadets.com/waivers, picks the cadet, and signs. It also asks each cadet for any main form still owed that can be signed online.</span>' + (P.host.admin ? `<button type="button" class="wvo-btn gen" data-wve="newform">${E.form ? 'Cancel' : 'New event'}</button>` : '') + '</div>';
     if (E.err) html += '<div class="wvo-f wait">Could not read the events right now; tap Refresh on the tracker.</div>';
     if (P.host.admin && E.form) html += evFormHtml();
     if (!evs.length && !E.form) html += '<div class="wvo-muted">No events yet.' + (P.host.admin ? ' New event makes a shared code for a trip or a training day.' : '') + '</div>';
@@ -1296,6 +1407,7 @@
       <label class="wve-l" for="wveLoc">Location</label><input type="text" id="wveLoc" name="location" class="wve-in" value="${esc(GISD_LOCATION)}" maxlength="120"><div class="wvo-muted">Filled in for the Garland ISD waiver; change it for any other place</div>
       <label class="wve-l">Forms in the packet</label>
       <div class="wve-checks">${EVENT_KEYS.map(k => `<label class="wve-chk"><input type="checkbox" name="forms" value="${k}" checked><span>${esc(FORMS[k].title)}<small>${esc(evFormNote(k, 2))}</small></span></label>`).join('')}</div>
+      <div class="wvo-muted" data-wve-catch>${esc(EV_CATCH_NOTE)}</div>
       <label class="wve-l">Cadets <span class="wvo-muted" data-wve-count>(${names.length} of ${names.length})</span></label>
       <div class="wve-acts"><button type="button" class="wvo-btn" data-wve="checkall">Everyone</button><button type="button" class="wvo-btn" data-wve="checknone">No one</button></div>
       <div class="wve-checks cadets">${names.map(p => `<label class="wve-chk"><input type="checkbox" name="cadets" value="${esc(p.name)}" checked><span>${p.rank ? esc(p.rank) + ' ' : ''}${esc(p.name)}</span></label>`).join('')}</div>
@@ -1330,7 +1442,7 @@
       const F = FORMS[k]; const paper = ((ev.paper || {})[name] || {})[k];
       let cls = 'need', s = 'Not signed', b = '';
       if (paper && !(cs && cs.forms[k] && cs.forms[k].complete)) { cls = 'paper'; s = 'Paper ' + fmtDate(paper.at); b = paper.by ? 'by ' + esc(paper.by) : ''; }   // v8: a form signed online in full keeps its online line; its paper copy is named under it
-      else if (!(c.forms || []).includes(k)) { cls = 'skip'; s = 'Not needed'; const why = (c.skip || {})[k]; b = why === 'online' ? 'already signed online' : (why === 'onfile' ? 'already on file' : (why === 'adult' ? '18 or older' : (why === 'age' ? '21 or older' : ''))); }
+      else if (!evPk(c).includes(k)) { cls = 'skip'; s = 'Not needed'; const why = evWhy(ev, name, k); b = why === 'online' ? 'already signed online' : (why === 'onfile' ? 'already on file' : (why === 'adult' ? '18 or older' : (why === 'age' ? '21 or older' : ''))); }
       else if (cs && cs.forms[k]) {
         const f = cs.forms[k];
         if (f.complete) { cls = 'ok'; s = 'Signed ' + fmtDate(f.at); b = f.by.length ? 'by ' + f.by.map(nameTag).join(', ') : ''; }
@@ -1371,7 +1483,7 @@
   // off removes it from the cadets who have not signed it. The packets and the public invite are brought in line by evSync.
   function evFormsModal(key) {
     const ev = E.data.events[key]; if (!ev) return;
-    const m = evModal(`<div class="wvo-l">Forms on "${esc(ev.title)}"</div><p class="wvo-muted" style="margin:6px 0 10px">Adding a form puts it in the packet of every cadet who needs it. Taking one off removes it only from cadets who have not signed it; a signed form stays on that cadet's row.</p>
+    const m = evModal(`<div class="wvo-l">Forms on "${esc(ev.title)}"</div><p class="wvo-muted" style="margin:6px 0 10px">Adding a form puts it in the packet of every cadet who needs it. Taking one off removes it only from cadets who have not signed it; a signed form stays on that cadet's row. ${esc(EV_CATCH_NOTE)}</p>
       <div class="wve-checks">${EVENT_KEYS.filter(k => FORMS[k]).map(k => `<label class="wve-chk"><input type="checkbox" name="forms" value="${k}"${(ev.forms || []).includes(k) ? ' checked' : ''}><span>${esc(FORMS[k].title)}<small>${esc(evFormNote(k, ev.rules))}</small></span></label>`).join('')}</div>
       <div class="wvo-f wait" data-wvem-err></div>
       <div class="wve-acts" style="margin-top:10px"><button type="button" class="wvo-btn go" data-wvem="save">Save</button><button type="button" class="wvo-btn" data-wvem="cancel">Cancel</button></div>`);
@@ -1411,7 +1523,7 @@
   function evCellModal(key, name, k) {
     const ev = E.data && E.data.events && E.data.events[key]; if (!ev || !FORMS[k]) return;
     const c = (ev.cadets || {})[name] || {}; const cs = E.st[key] && E.st[key].cadets[name]; const f = cs && cs.forms[k];
-    const paper = ((ev.paper || {})[name] || {})[k]; const inPacket = (c.forms || []).includes(k);
+    const paper = ((ev.paper || {})[name] || {})[k]; const inPacket = evPk(c).includes(k);
     const signedAny = !!(f && Object.keys(f.signed).length), done = !!(f && f.complete);
     const evOnly = !EVENT_TRACKER[k]; const Pp = global.RPDWvPaper || null;
     const scans = Pp ? Pp.count(name, k, evOnly ? key : undefined) : -1;
@@ -1420,7 +1532,7 @@
     if (done) lines.push(`<div><b>Signed online ${esc(fmtDate(f.at))}</b>${f.by.length ? ' by ' + f.by.map(nameTag).join(', ') : ''}.</div>`);
     else if (signedAny) lines.push(`<div><b>Partly signed online</b> by ${Object.keys(f.signed).map(r => nameTag(f.signed[r].name)).join(', ')}. Waiting on ${esc(f.waiting.map(roleLabel).join(' and '))}.</div>`);
     if (paper) lines.push(`<div><b>Received on paper ${esc(fmtDate(paper.at))}</b>${paper.by ? ' by ' + esc(paper.by) : ''}. ${paper.sAt ? 'Signed ' + esc(short(paper.sAt)) + '.' : 'The date signed was not recorded.'}</div>`);
-    if (!lines.length) { const why = evSkipWhy((c.skip || {})[k]); lines.push(inPacket ? '<div><b>Not signed yet.</b></div>' : `<div><b>Not needed for this cadet.</b>${why ? ' Reason: ' + esc(why) + '.' : ''}</div>`); }
+    if (!lines.length) { const why = evSkipWhy(evWhy(ev, name, k)); lines.push(inPacket ? '<div><b>Not signed yet.</b></div>' : `<div><b>Not needed for this cadet.</b>${why ? ' Reason: ' + esc(why) + '.' : ''}</div>`); }
     const open = !ev.closed || !!P.host.admin;
     const canMark = !paper && (inPacket || signedAny) && open;
     const needName = !(P.host.who && P.host.who());
@@ -1500,7 +1612,7 @@
       if (act === 'cell') {   // v8: a cell opens its dialog (where the form stands, the paper mark with the date signed, the copies on file)
         const c = (ev.cadets || {})[name] || {}; const cs = E.st[key] && E.st[key].cadets[name]; const paper = ((ev.paper || {})[name] || {})[k];
         const signedAny = !!(cs && cs.forms[k] && Object.keys(cs.forms[k].signed).length);
-        if (!paper && !signedAny && !(c.forms || []).includes(k)) { const why = (c.skip || {})[k]; evToast(why === 'online' ? name + ' already signed the ' + (k === 'sim' ? 'Simunitions release' : FORMS[k].short) + ' online; nothing to do.' : (why === 'onfile' ? 'The ' + FORMS[k].short + ' for ' + name + ' is already on file on the main Waiver Tracker; nothing to sign here.' : ((why === 'adult' || why === 'age') ? 'The medical consent is for cadets under 18. An adult cadet\'s own consent to emergency care is in their PSC Agreement.' : 'Not in this cadet\'s packet.'))); return; }
+        if (!paper && !signedAny && !evPk(c).includes(k)) { const why = evWhy(ev, name, k); evToast(why === 'online' ? name + ' already signed the ' + (k === 'sim' ? 'Simunitions release' : FORMS[k].short) + ' online; nothing to do.' : (why === 'onfile' ? 'The ' + FORMS[k].short + ' for ' + name + ' is already on file on the main Waiver Tracker; nothing to sign here.' : ((why === 'adult' || why === 'age') ? 'The medical consent is for cadets under 18. An adult cadet\'s own consent to emergency care is in their PSC Agreement.' : 'Not in this cadet\'s packet.'))); return; }
         evCellModal(key, name, k); return;
       }
       if (!P.host.admin) return;
@@ -1624,8 +1736,17 @@
     document.head.appendChild(s);
   }
 
+  // Build v3: the Release of Liability version the online signing points to. v10: the family may have answered under an event
+  // code (an event's finish screen lists the paper forms too): the newest answer a parent chose wins, wherever it was given;
+  // without one, the cadet's own code speaks first, then an event.
+  function pLiabFor(name) {
+    const all = []; const own = (P.st[name] && P.st[name].liab) || null; if (own) all.push(own);
+    try { Object.values((E.data && E.data.events) || {}).forEach(ev => { const cs = ev && E.st[ev.key] && E.st[ev.key].cadets && E.st[ev.key].cadets[name]; if (cs && cs.liab) all.push(cs.liab); }); } catch (e) { }
+    const chosen = all.filter(l => l.how === 'chosen').sort((a, b) => (b.at || 0) - (a.at || 0));
+    return chosen[0] || all[0] || null;
+  }
   global.RPDWv = {
-    SALT: WV_SALT, FORMS, PAPER, PAPER_KEYS, ONLINE_KEYS, CONSENT, DAYS, LINK_BASE, ROOT,
+    BUILD, packetForms: evPk, SALT: WV_SALT, FORMS, PAPER, PAPER_KEYS, ONLINE_KEYS, CONSENT, DAYS, LINK_BASE, ROOT,
     EVENT_KEYS, EVENT_TRACKER, DEFAULT_AGENCY, GISD_LOCATION,   // v4
     normalizeCode, formatCode, newCode, derive, link, newToken,
     keyEncrypt, keyDecrypt, envelope, b64ToArr, arrToB64,
@@ -1637,7 +1758,8 @@
     fillPdf, qrSvg,
     panel: { init: pInit, bind: pBind, refresh: pRefresh, fill: pFill, contactsHtml: pContactsHtml, state: P, blockHtml: pBlockHtml, pdf: pPdf,
              copies: pCopies, copyPdf: pCopyPdf, loadOld: pLoadOld,   // Build v8: every online copy of a form, for wvpaper.js
-             liabFor: name => (P.st[name] && P.st[name].liab) || null,   // Build v3: the Release of Liability version the online signing points to
+             liabFor: pLiabFor,   // Build v3: the Release of Liability version the online signing points to; v10: answers given under event codes count too
+             needsLook: pNeedsLook, looksOdd: pLooksOdd,   // v10: a completed online form that waits for an advisor instead of filing itself
              events: { fill: evFill, state: E, reopen: evCellReopen, paper: evPaper } }   // Build v4: the event section (rendered into #wveHost, or host.eventsHost); v8: reopen = redraw an open cell dialog; v9: paper = the paper mark, for wvpaper.js
   };
 })(window);

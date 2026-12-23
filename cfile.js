@@ -1,4 +1,4 @@
-/* cfile.js  |  Build v1  |  updated 2026-12-17  |  v1 (new): the Cadet file block on each Cadet Records card in /admin, with the full advisor passcode only (Tony, 12/14/26: "Let's do a download all forms per cadet so when they leave the program, I can download all files as one pdf n store it on the city's servers to clear up the sites space. This way we still have the retention"; "Can we do a download all info pdf too? All the cadet info, records, join left, any notes added to their stuff into one pdf. The clear this cadet file should only delete the waiver pdfs and not their actual records. Drop the 2 year timer"; "We can include reference check answers. The online presence review is probably not going to be used in the future."; 12/15/26: "Yes and also do build 3").
+/* cfile.js  |  Build v2  |  updated 2026-12-23  |  v2: names with accents the file cannot print (Tony, 12/23/26: "remove the accents from the names"; the open item of 12/17/26). Text for these PDFs now goes through wv.js Build v14's pdfPlain first: a name or address with a letter the standard font lacks prints without its accents, on the filled form (wv.js fillPdf does the same) and on the signing record page. Such a record counts as in the file, so Download all forms is complete and Clear is no longer held up by it; the signing record page and the cover say that the accents were left off. A letter with no plain form at all (another script, an emoji) still shows as a question mark, still makes the download Not complete, and still keeps Clear locked, exactly as before. Nothing else changes. Build v1 notes: v1 (new): the Cadet file block on each Cadet Records card in /admin, with the full advisor passcode only (Tony, 12/14/26: "Let's do a download all forms per cadet so when they leave the program, I can download all files as one pdf n store it on the city's servers to clear up the sites space. This way we still have the retention"; "Can we do a download all info pdf too? All the cadet info, records, join left, any notes added to their stuff into one pdf. The clear this cadet file should only delete the waiver pdfs and not their actual records. Drop the 2 year timer"; "We can include reference check answers. The online presence review is probably not going to be used in the future."; 12/15/26: "Yes and also do build 3").
    What it holds:
      1. Download cadet file: one letterhead PDF (CADET/FILE V1) with the cadet record and its change history, the status
         (active or left, the date, the reason, any reinstatement), the program notes and sergeant notes, attendance, event
@@ -35,7 +35,7 @@
 (function (global) {
   'use strict';
 
-  const BUILD = 1;
+  const BUILD = 2;
   const FILE_LABEL = 'CADET/FILE V1', FORMS_LABEL = 'CADET/FORMS V1';
   const QM_ROOT = 'quartermaster', QM_VERIFY = 'RPD-QM-VERIFY', QM_ITER = 150000;   // as quartermaster.html keeps them
   const MEETING_HOURS = 3;   // a weekly meeting, as roster.js and awards.js count it
@@ -81,19 +81,25 @@
   /* ── PDF pieces: the locked GENERAL letterhead of RPD_Cadets_PDF_Reference.md, as the other /admin PDFs draw it ── */
   // Standard PDF fonts only cover WinAnsi; anything else would throw.
   /* Text a PDF made here can print is what the standard font holds (WinAnsi): the ASCII and Latin-1 letters and the few
-     below. plain() swaps curly quotes, long dashes and odd spaces for their plain forms, which changes no meaning. Any
-     other letter (Vietnamese accents, for one) cannot be printed: safe() puts a question mark there and counts it, and
+     below. plain() swaps curly quotes, long dashes and odd spaces for their plain forms, which changes no meaning, and
+     (Build v2) prints a name or address that has a letter the font lacks without its accents (wv.js pdfPlain; Tony,
+     12/23/26). accentsOff() says when that happened, so the file can say so. Any letter that is still outside the font
+     after that (another script, an emoji) cannot be printed: safe() puts a question mark there and counts it, and
      lossy() says so beforehand, so a file never passes as exact when it is not. The set was read from pdf-lib itself. */
   const WIN_EXTRA = '\u0152\u0153\u0160\u0161\u0178\u017D\u017E\u0192\u02C6\u02DC\u2020\u2021\u2022\u2030\u2039\u203A\u20AC\u2122';
   const UNPRINTABLE = '[^\\n\\x20-\\x7E\\u00A1-\\u00FF' + WIN_EXTRA + ']';
   const UNPRINT_ALL = new RegExp(UNPRINTABLE, 'g'), UNPRINT_ONE = new RegExp(UNPRINTABLE);
   const LOSSY = { n: 0 };   // how many letters safe() had to replace since it was last set to 0
-  function plain(s) {
+  function plain0(s) {   // Build v2: the swaps of Build v1, under their own name
     return String(s == null ? '' : s)
       .replace(/[\u2018\u2019\u201A\u2032]/g, "'").replace(/[\u201C\u201D\u201E\u2033]/g, '"')
       .replace(/[\u2013\u2014\u2212]/g, '-').replace(/\u2026/g, '...').replace(/[\u00A0\u2000-\u200B\u202F]/g, ' ')
       .replace(/\r\n?/g, '\n').replace(/\t/g, ' ');
   }
+  // Build v2: then the accents the font cannot print come off (wv.js Build v14). With an older wv.js the text is left as Build v1 left it.
+  function deaccent(s, tally) { try { const w = W(); return (w && typeof w.pdfPlain === 'function') ? w.pdfPlain(s, tally) : s; } catch (e) { return s; } }
+  function plain(s) { return deaccent(plain0(s)); }
+  function accentsOff(s) { const t = { plain: 0, lost: 0 }; deaccent(plain0(s), t); return t.plain > 0; }
   function lossy(s) { return UNPRINT_ONE.test(plain(s)); }
   function safe(s) { return plain(s).replace(UNPRINT_ALL, () => { LOSSY.n++; return '?'; }); }
   function wrap(font, size, text, maxW) {
@@ -460,6 +466,10 @@
         x.textBad = true;
         K.para('Some letters this signer typed cannot be printed in this file and show as a question mark. The site holds them exactly.', { size: 8.5, color: K.RED, font: K.FB, after: 3 });
       }
+      else if ([r.name, r.cadet, r.phone, r.phone2, r.email, r.address, r.meds].some(accentsOff)) {   // Build v2: printed without accents the font lacks; the record still counts as in the file
+        x.textPlain = true;
+        K.para('This signer typed accents that this file cannot print. What they typed is printed here and on the form without them.', { size: 8.5, color: K.BG, after: 3 });
+      }
       let png = null; if (r.sig) { try { png = await K.doc.embedPng(Wv.b64ToArr(String(r.sig).split(',')[1])); } catch (e) { png = null; x.imgBad = true; } }
       const leftW = K.CW - 190, ua = wrap(K.F, 8.5, r.ua || 'Not on record', leftW), sc = png ? Math.min(170 / png.width, 44 / png.height, 1) : 0, ih = png ? png.height * sc : 0;
       const h = Math.max(10.5 + ua.length * 10.5, 10.5 + ih + 4) + 6;
@@ -490,6 +500,7 @@
     const cls = g.cleared || [], clDays = whenOf(cls, fmtMsLong), clWhen = whenOf(cls, fmtMs).join(' or ');
     if (g.clearing) K.para('A clear started on ' + fmtMsLong(g.clearing.at) + ' has not finished. What it had already taken off the site is in the file downloaded before it, not in this one. Keep both files.', { size: 9, color: K.RED, after: 6 });
     if (lossy(name)) K.para('Letters in this cadet\'s name that this file cannot print show as a question mark.', { size: 9, color: K.RED, after: 6 });
+    else if (accentsOff(name)) K.para('This cadet\'s name has accents this file cannot print, so it is printed without them.', { size: 9, after: 6 });   // Build v2
     if (clDays.length === 1) K.para('Signed forms and scans for this cadet were exported and cleared from the site on ' + clDays[0] + '. A copy listed below as exported and cleared is in ' + (cls.some(x => x.from) ? 'one of the files' : 'the file') + ' made that day, not in this one.', { size: 9, after: 6 });
     else if (clDays.length) K.para('Signed forms and scans for this cadet were exported and cleared from the site more than once: on ' + clDays.slice(0, -1).join(', ') + ' and ' + clDays[clDays.length - 1] + '. A copy listed below as exported and cleared is in the file made on one of those days, not in this one.', { size: 9, after: 6 });
     const rows = (list) => list.map(it => {

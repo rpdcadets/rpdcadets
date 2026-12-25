@@ -1,4 +1,4 @@
-/* awards.js  |  Build v2  |  updated 2026-10-28  |  Build v2: ribbon swatch colors sampled from the PSC Proficiency Awards document (red d81e00, blue 021eaa, yellow fffb00, gold ffd300, green 007600, silver a9a9a9; Chief's gold cba000) so the /admin swatches match the guide. No rule changed. Build v1 notes: Cadet awards, shared by /admin (Awards tool) and the Trackers cadet PDF.
+/* awards.js  |  Build v3  |  updated 2026-12-25  |  Build v3: names under Competition Related (Tony, 12/25/26). An event name written as "Competition Related | Hillsboro Competition" (the second dropdown on the Trackers Event form saves competitions this way, trackers.html Build v27) that has no bucket of its own takes the bucket Competition Related has, so those hours count wherever Competition Related counts. A bucket picked for such a name in /admin still wins. Every other name gets the bucket it got before, and no award rule changed. Build v2 notes (10/28/26): ribbon swatch colors sampled from the PSC Proficiency Awards document (red d81e00, blue 021eaa, yellow fffb00, gold ffd300, green 007600, silver a9a9a9; Chief's gold cba000) so the /admin swatches match the guide. No rule changed. Build v1 notes: Cadet awards, shared by /admin (Awards tool) and the Trackers cadet PDF.
    The 21-award list (PSC proficiency awards as the unit applies them, the Congressional Award, and the four RPD unit
    awards), the event buckets that feed the counted awards, and one compute() that turns a cadet's attendance,
    logged events, roster join date, and the advisor's award ledger into a status per award. Rules (Tony, 10/28/26):
@@ -13,7 +13,7 @@
 (function (global) {
   'use strict';
 
-  const BUILD = 2;
+  const BUILD = 3;
   const MEETING_HOURS = 3;
 
   /* ── Event buckets. One bucket per event name; 'crime+drug' counts for both. ── */
@@ -52,11 +52,21 @@
   function norm(s) {
     return String(s == null ? '' : s).toLowerCase().replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
   }
-  // bucket for an event name: the advisor's map first, then the starting map, else none
+  // Build v3: "Competition Related | Hillsboro Competition" is a name under Competition Related. The Trackers form's second
+  // dropdown saves competitions this way (compLabel in trackers.html is the same rule; change both together).
+  const COMP_PARENT = 'competition related';
+  function underComp(n) {
+    const i = n.indexOf('|');
+    return i > 0 && n.slice(0, i).trim() === COMP_PARENT && n.slice(i + 1).trim() !== '';
+  }
+  // bucket for an event name: the advisor's map first, then the starting map; a name under Competition Related with no
+  // bucket of its own takes Competition Related's; else none
   function bucketOf(name, buckets) {
     const n = norm(name); if (!n) return 'none';
     if (buckets && Object.prototype.hasOwnProperty.call(buckets, n)) return buckets[n] || 'none';
-    return DEFAULT_BUCKETS[n] || 'none';
+    if (DEFAULT_BUCKETS[n]) return DEFAULT_BUCKETS[n];
+    if (underComp(n)) return bucketOf(COMP_PARENT, buckets);
+    return 'none';
   }
   function bucketHas(b, key) { return String(b || 'none').split('+').indexOf(key) >= 0; }
   function isRedCross(name, part) { const n = norm(name); return n.indexOf('red cross') >= 0 && n.indexOf(part) >= 0; }

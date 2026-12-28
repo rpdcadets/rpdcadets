@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- service-hours.html | Build v3 | 07/09/26 | Division list moved to its own line on the page and in the Print/Save PDF output, matching Service_Hours_Request.pdf V3. -->
+<!-- service-hours.html | Build v4 | 12/27/26 | (Tony, 12/27/26) The To line is fixed text, "To: Division Supervisor", and the cadet no longer fills it in. The division is picked with tap buttons (one pick); the emailed PDF and the Print/Save PDF copy carry only the pick, not the list. The "must be 17" note goes on the PDF and the printed copy only for a Detention request. Today's Date fills itself in and can still be changed. The printed copy shows only the picked AM or PM (the pick used to print faded and the other one bold). Matches Service_Hours_Request.pdf V4. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -83,11 +83,9 @@
   input.fld:focus{border-color:var(--red); box-shadow:0 0 0 2px rgba(196,30,58,.12); background:#fff;}
   input.fld::placeholder{color:#b9bfc7;}
   .fld-date{width:200px;}
-  .fld-sup{width:230px;}
   .fld-from{width:240px;}
   .fld-on{width:150px;}
   .fld-time{width:90px;}
-  .fld-div{width:200px;}
   .ampm{
     display:inline-flex; gap:4px; vertical-align:baseline;
   }
@@ -97,6 +95,11 @@
   }
   .ampm input{display:none;}
   .ampm input:checked + label{background:var(--navy); color:#fff; border-color:var(--navy);}
+  /* Build v4: division pick buttons. Same look as AM/PM, in a block of their own so they wrap on a phone. */
+  .div-opts{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px;}
+  .div-opts label{padding:4px 12px;}
+  .print-dot{display:none;}   /* the period after the picked division: printed copy only */
+  .mk-one{display:none;}      /* one-star marker: printed copy only, when the Detention note is left off */
 
   .ack{font-size:15px; margin:6px 0 30px; color:#333;}
   .resp{font-style:italic; font-family:'Barlow',sans-serif; font-size:15.5px; color:#333; margin-bottom:34px; font-weight:500;}
@@ -203,6 +206,15 @@
     .toolbar,.sample-banner,#statusMsg,#lockScreen,#successModal{display:none !important;}
     .sheet{box-shadow:none; max-width:100%;}
     input.fld:focus{box-shadow:none;}
+    /* Build v4: the printed copy shows only what was picked (AM/PM and division), as a plain field box.
+       With nothing picked, every choice still prints, so a blank copy can be marked by hand. */
+    .ampm.has-pick input:not(:checked) + label{display:none;}
+    .ampm.has-pick input:checked + label{background:var(--field-bg); color:#333; border-color:var(--field-border); border-radius:3px; font-weight:400; font-size:15px; line-height:1.2; padding:5px 9px;}
+    .div-opts.has-pick{display:inline-flex; margin:0; vertical-align:baseline;}
+    .div-opts.has-pick + .print-dot{display:inline;}
+    /* The "must be 17" note prints only for a Detention request; without it the supervisor note takes the single star. */
+    .sheet.no-det .fn-det, .sheet.no-det .mk-two{display:none;}
+    .sheet.no-det .mk-one{display:inline;}
   }
 
   /* MOBILE refinements */
@@ -214,7 +226,7 @@
     .toolbar .btn{flex:1;}
     .toolbar > div[style*="flex"]{display:flex; gap:10px;}
     .approvals{flex-direction:column; gap:30px;}   /* stack advisor + supervisor */
-    .fld-date,.fld-sup,.fld-from,.fld-div{width:100%;}
+    .fld-date,.fld-from{width:100%;}
     .fld-on{width:150px;}
     input.sig-input{width:100%;}
     .hdr h1{font-size:26px;}
@@ -306,11 +318,10 @@
   <div class="body">
     <div class="row">
       <span class="lbl">Today's Date:</span>
-      <input class="fld fld-date" id="todays_date" type="text" placeholder="MM/DD/YYYY" inputmode="numeric">
+      <input class="fld fld-date" id="todays_date" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off">
     </div>
     <div class="row">
-      <span class="lbl">To: Supervisor</span>
-      <input class="fld fld-sup" id="supervisor" type="text" placeholder="Supervisor name">
+      <span class="lbl">To: Division Supervisor</span>
     </div>
     <div class="row">
       <span class="lbl">From:</span>
@@ -325,8 +336,14 @@
         <input type="radio" name="ampm" id="pm" value="PM"><label for="pm">PM</label>
       </span>
       I request permission to perform Cadet Service Hours in your division of
-      <input class="fld fld-div" id="division" type="text" placeholder="division">
-      <br>(Community Relations, Crime Scene, Detention*, Dispatch, Drone, Records).
+      <div class="ampm div-opts" id="divisionOpts">
+        <input type="radio" name="division" id="div_cr" value="Community Relations"><label for="div_cr">Community Relations</label>
+        <input type="radio" name="division" id="div_cs" value="Crime Scene"><label for="div_cs">Crime Scene</label>
+        <input type="radio" name="division" id="div_det" value="Detention"><label for="div_det">Detention*</label>
+        <input type="radio" name="division" id="div_disp" value="Dispatch"><label for="div_disp">Dispatch</label>
+        <input type="radio" name="division" id="div_drone" value="Drone"><label for="div_drone">Drone</label>
+        <input type="radio" name="division" id="div_rec" value="Records"><label for="div_rec">Records</label>
+      </div><span class="print-dot">.</span>
     </div>
 
     <p class="ack">I understand that this is only a request and that I may be assigned to any other available unit.</p>
@@ -350,7 +367,7 @@
       </div>
       <div class="appcol">
         <input class="sig-input" id="supervisor_signature" type="text" placeholder="Supervisor signature" autocomplete="off">
-        <div class="sig-cap">Division Supervisor**</div>
+        <div class="sig-cap">Division Supervisor<span class="mk-two">**</span><span class="mk-one">*</span></div>
         <div class="checks">
           <label class="chk approve"><input type="checkbox" id="supervisor_approved"><span class="box"></span> Approved</label>
           <label class="chk deny"><input type="checkbox" id="supervisor_denied"><span class="box"></span> Denied</label>
@@ -359,8 +376,8 @@
     </div>
 
     <div class="footnotes">
-      <div class="fn">*Cadet must be 17 to obtain Service Hours in Detention</div>
-      <div class="fn">**Division Supervisor: Upon approval, email signed form back to Cadet Advisor</div>
+      <div class="fn fn-det">*Cadet must be 17 to obtain Service Hours in Detention</div>
+      <div class="fn"><span class="mk-two">**</span><span class="mk-one">*</span>Division Supervisor: Upon approval, email signed form back to Cadet Advisor</div>
     </div>
   </div>
 </div>
@@ -388,7 +405,7 @@
   </div>
 </div>
 
-<div style="max-width:816px;margin:6px auto 0;text-align:left;font-size:10px;color:rgba(255,255,255,0.35);padding:0 4px">Build v3</div>
+<div style="max-width:816px;margin:6px auto 0;text-align:left;font-size:10px;color:rgba(255,255,255,0.35);padding:0 4px">Build v4</div>
 </div><!-- end appContent -->
 
 <script>
@@ -480,15 +497,39 @@ function attachDateMask(id){
 attachDateMask('todays_date');
 attachDateMask('request_date');
 
+// Build v4: Today's Date fills itself in. It is an ordinary box, so the cadet can still clear it or type another date.
+function todayMDY(){
+  const d = new Date();
+  return String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0') + '/' + d.getFullYear();
+}
+function fillToday(){
+  const el = document.getElementById('todays_date');
+  if(el && !el.value) el.value = todayMDY();
+}
+fillToday();
+
+// Build v4: marks which button groups (AM/PM, division) have a pick, so the printed copy can show only the pick,
+// and whether a division other than Detention is picked (then the "must be 17" note stays off the printed copy).
+function syncPicks(){
+  document.querySelectorAll('.ampm').forEach(g=>{
+    g.classList.toggle('has-pick', !!g.querySelector('input:checked'));
+  });
+  const div = (document.querySelector('input[name=division]:checked')||{}).value || '';
+  document.getElementById('sheet').classList.toggle('no-det', !!div && div !== 'Detention');
+}
+document.querySelectorAll('.ampm input').forEach(el=> el.addEventListener('change', syncPicks));
+window.addEventListener('beforeprint', syncPicks);
+window.addEventListener('pageshow', ()=>{ fillToday(); syncPicks(); });   // a page the browser brings back with its old picks
+syncPicks();
+
 function getValues(){
   return {
     todays_date: document.getElementById('todays_date').value.trim(),
-    supervisor: document.getElementById('supervisor').value.trim(),
     from_name: document.getElementById('from_name').value.trim(),
     request_date: document.getElementById('request_date').value.trim(),
     request_time: document.getElementById('request_time').value.trim(),
     ampm: (document.querySelector('input[name=ampm]:checked')||{}).value || '',
-    division: document.getElementById('division').value.trim(),
+    division: (document.querySelector('input[name=division]:checked')||{}).value || '',
     cadet_signature: document.getElementById('cadet_signature').value.trim(),
     advisor_signature: document.getElementById('advisor_signature').value.trim(),
     supervisor_signature: document.getElementById('supervisor_signature').value.trim(),
@@ -524,14 +565,19 @@ function buildPDF(v){
     doc.text(label,x0,y); doc.setFont('helvetica','normal'); doc.setTextColor(34,34,34);
     doc.text(val||'',x0+doc.getTextWidth(label)+8,y); };
   line("TODAY'S DATE:", v.todays_date, L); y+=28;
-  line("TO: SUPERVISOR", v.supervisor, L); y+=28;
+  line("TO: DIVISION SUPERVISOR", "", L); y+=28;
   line("FROM:", v.from_name, L); y+=34;
 
   doc.setFont('helvetica','normal'); doc.setTextColor(34,34,34); doc.setFontSize(11.5);
-  const sentence = `On ${v.request_date||'________'} at ${v.request_time||'____'} ${v.ampm||'__'} I request permission to perform Cadet Service Hours in your division of ${v.division||'____________'}`;
-  const wrapped = doc.splitTextToSize(sentence, W-L-56);
-  doc.text(wrapped, L, y); y += wrapped.length*16;
-  doc.text("(Community Relations, Crime Scene, Detention*, Dispatch, Drone, Records).", L, y); y += 16 + 12;
+  // Build v4: only the picked division goes on the PDF, not the list. Detention keeps its star,
+  // and the "must be 17" note at the foot prints only then (otherwise the supervisor note takes the single star).
+  const isDet = v.division === 'Detention';
+  const supMark = isDet ? '**' : '*';
+  // The sentence breaks where the paper form breaks (after "Cadet"), so the pick is never left on a line by itself.
+  const partA = `On ${v.request_date||'________'} at ${v.request_time||'____'} ${v.ampm||'__'} I request permission to perform Cadet`;
+  const partB = `Service Hours in your division of ${v.division ? v.division + (isDet ? '*' : '') : '____________'}.`;
+  const wrapped = doc.splitTextToSize(partA, W-L-56).concat(doc.splitTextToSize(partB, W-L-56));
+  doc.text(wrapped, L, y); y += wrapped.length*16 + 12;
   const ack = doc.splitTextToSize("I understand that this is only a request and that I may be assigned to any other available unit.", W-L-56);
   doc.text(ack,L,y); y += ack.length*16 + 22;
   doc.setFont('helvetica','italic'); doc.text("Respectfully submitted,",L,y); y+=46;
@@ -599,14 +645,14 @@ function buildPDF(v){
     doc.setTextColor(34,34,34); doc.text("Denied", x+20, cy+11);
   };
   apprBlock(L,  v.advisor_signature,    "CADET ADVISOR",          v.advisor_decision,    "advisor");
-  apprBlock(c2, v.supervisor_signature, "DIVISION SUPERVISOR**",  v.supervisor_decision, "supervisor");
+  apprBlock(c2, v.supervisor_signature, "DIVISION SUPERVISOR"+supMark,  v.supervisor_decision, "supervisor");
   y+=92;
 
   // Footnotes
   doc.setDrawColor(227,227,227); doc.line(L,y,W-56,y); y+=14;
   doc.setFontSize(8); doc.setTextColor(138,138,138);
-  doc.text("*Cadet must be 17 to obtain Service Hours in Detention",L,y); y+=12;
-  doc.text("**Division Supervisor: Upon approval, email signed form back to Cadet Advisor",L,y);
+  if(isDet){ doc.text("*Cadet must be 17 to obtain Service Hours in Detention",L,y); y+=12; }
+  doc.text(supMark+"Division Supervisor: Upon approval, email signed form back to Cadet Advisor",L,y);
 
   return doc;
 }
@@ -633,26 +679,28 @@ function closeSuccess(){
 
 function submitAnother(){
   // Clear all text/signature inputs
-  ['todays_date','supervisor','from_name','request_date','request_time','division',
+  ['todays_date','from_name','request_date','request_time',
    'cadet_signature','advisor_signature','supervisor_signature'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.value='';
   });
-  // Clear AM/PM and approval checkboxes
-  ['am','pm','advisor_approved','advisor_denied','supervisor_approved','supervisor_denied'].forEach(id=>{
+  // Clear AM/PM, the division pick, and approval checkboxes
+  ['am','pm','div_cr','div_cs','div_det','div_disp','div_drone','div_rec',
+   'advisor_approved','advisor_denied','supervisor_approved','supervisor_denied'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.checked=false;
   });
+  fillToday(); syncPicks();   // Build v4: today's date goes back in, and the pick markers reset
   // Clear status, re-enable buttons, close modal, scroll to top
   const sm=document.getElementById('statusMsg'); sm.textContent=''; sm.className='';
   setSendButtons(false, "Send to Advisor");
   closeSuccess();
   window.scrollTo({top:0, behavior:'smooth'});
-  const first=document.getElementById('todays_date'); if(first) first.focus();
+  const first=document.getElementById('from_name'); if(first) first.focus();   // Build v4: Today's Date is already filled, so start at the name
 }
 
 async function sendForm(){
   const v = getValues();
   if(!v.from_name || !v.request_date || !v.division){
-    showStatus("Please fill in at least your name, the date, and the division before sending.", false);
+    showStatus("Please fill in at least your name and the date, and pick a division before sending.", false);
     return;
   }
   if(!v.cadet_signature){
@@ -691,7 +739,6 @@ async function sendForm(){
   const payload = {
     _subject: `Service Hours Request — ${v.from_name}`,
     "Today's Date": v.todays_date,
-    "To (Supervisor)": v.supervisor,
     "From (Cadet)": v.from_name,
     "Requested Date": v.request_date,
     "Requested Time": `${v.request_time} ${v.ampm}`.trim(),

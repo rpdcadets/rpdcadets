@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ride-along.html | Build v3 | 12/27/26 | Ride-along hours bank (Tony, 12/27/26: "In 2027, the cadets will need to have hours from service hours or event hours for them to do ride alongs"). The name is picked from the roster and fills the From line. From 01/01/2027 the page shows the cadet's banked, used, and available hours for the year and sends or prints a request only with 8 hours available; a request that goes out carries the bank at the foot of the form, of the PDF, and in the email. A cadet who may ride more than 12 hours is told that 12 hours is the max per shift. Loads the Firebase scripts and roster.js?v=43 (RPDRoster.bank holds the rules, the same code /admin uses). Before 01/01/2027 the page works as in Build v2 apart from the name pick. Build v2 (07/09/26): on-screen and Print/Save PDF headers converted to the eyebrow letterhead. -->
+<!-- ride-along.html | Build v4 | 12/27/26 | The hours bank is checked now instead of from 01/01/2027 (Tony, 12/27/26, after Build v3 went live: "I want to enforce it to also work out kinks"). Cache-buster roster.js?v=44, where the start date lives (RPDRoster.bank.START, now 2026-12-27); the fallback date in this page matches it. Through 12/31/2026 the page shows the 2026 bank, and on 01/01/2027 it starts over at zero. Nothing else on this page changes. Build v3 (12/27/26): Ride-along hours bank (Tony, 12/27/26: "In 2027, the cadets will need to have hours from service hours or event hours for them to do ride alongs"). The name is picked from the roster and fills the From line. From 01/01/2027 the page shows the cadet's banked, used, and available hours for the year and sends or prints a request only with 8 hours available; a request that goes out carries the bank at the foot of the form, of the PDF, and in the email. A cadet who may ride more than 12 hours is told that 12 hours is the max per shift. Loads the Firebase scripts and roster.js?v=43 (RPDRoster.bank holds the rules, the same code /admin uses). Before 01/01/2027 the page works as in Build v2 apart from the name pick. Build v2 (07/09/26): on-screen and Print/Save PDF headers converted to the eyebrow letterhead. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="roster.js?v=43"></script>
+<script src="roster.js?v=44"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root{
@@ -449,7 +449,7 @@
   </div>
 </div>
 
-<div style="max-width:816px;margin:6px auto 0;text-align:left;font-size:10px;color:rgba(255,255,255,0.35);padding:0 4px">Build v3</div>
+<div style="max-width:816px;margin:6px auto 0;text-align:left;font-size:10px;color:rgba(255,255,255,0.35);padding:0 4px">Build v4</div>
 </div><!-- end appContent -->
 
 <script>
@@ -529,7 +529,7 @@ document.getElementById('logoImg').src = "data:image/png;base64," + LOGO_B64;
    hour shift fits, and only this calendar year counts.
    - The name is picked from the roster (Your name, at the top) and fills the From line, which can no longer be typed
      once the roster has loaded.
-   - From RPDRoster.bank.START (01/01/2027) on, Send to Advisor and Print / Save PDF work only with 8 hours
+   - From RPDRoster.bank.START on (12/27/2026 since Build v4; first set to 01/01/2027), Send to Advisor and Print / Save PDF work only with 8 hours
      available. The hours are read again when Send is tapped, so a request never goes out on old numbers. If the
      hours cannot be read, nothing is sent (the check cannot be skipped by going offline).
    - The database library does not fail when a phone is offline, it waits. So the page gives a read RB_LOAD_MS (the
@@ -543,7 +543,7 @@ document.getElementById('logoImg').src = "data:image/png;base64," + LOGO_B64;
      a cadet who may ride more than one shift's worth is told the limit ("Anything over 12 needs to show that 12 hours
      is the max per shift").
    Nothing here writes to the database. */
-const RB_START_FALLBACK = '2027-01-01';   // used only if roster.js did not load; RPDRoster.bank.START is the rule
+const RB_START_FALLBACK = '2026-12-27';   // used only if roster.js did not load; RPDRoster.bank.START is the rule (Build v4: both moved up from 2027-01-01)
 const RB_MSG_SHORT = 'You have not banked enough volunteer or service hours to request a ride along. If special circumstances exist, please contact an Advisor.';
 const RB_MSG_LOAD = 'Your hours could not be loaded, so a request cannot be sent right now. Check your connection and tap Try again. If it keeps happening, contact an Advisor.';
 const RB_LOAD_MS = 20000, RB_CHECK_MS = 15000;

@@ -1,4 +1,4 @@
-/* awards.js  |  Build v3  |  updated 2026-12-25  |  Build v3: names under Competition Related (Tony, 12/25/26). An event name written as "Competition Related | Hillsboro Competition" (the second dropdown on the Trackers Event form saves competitions this way, trackers.html Build v27) that has no bucket of its own takes the bucket Competition Related has, so those hours count wherever Competition Related counts. A bucket picked for such a name in /admin still wins. Every other name gets the bucket it got before, and no award rule changed. Build v2 notes (10/28/26): ribbon swatch colors sampled from the PSC Proficiency Awards document (red d81e00, blue 021eaa, yellow fffb00, gold ffd300, green 007600, silver a9a9a9; Chief's gold cba000) so the /admin swatches match the guide. No rule changed. Build v1 notes: Cadet awards, shared by /admin (Awards tool) and the Trackers cadet PDF.
+/* awards.js  |  Build v4  |  updated 2026-12-27  |  Build v4: the 2027 competition names (Tony, 12/27/26: "we will do Competition Training and then I will have Competition | XXXX", and hours at the competition itself still count toward Law Enforcement Training). "Competition Training" is in the starting map as Law Enforcement Training, and a name written as "Competition | TLEEAA" that has no bucket of its own counts as Law Enforcement Training too; a bucket picked for a name in /admin still wins. compPart(name) says which part of the year-end report's Competition section a name is: legacy (Competition Related and the names under it), training (Competition Training), or event (Competition | name). builtIn(name) says whether the site knows a name by itself (the starting map, Competition Related, Competition Training), so /admin stops calling such a name "typed" once it comes off the Event names list. Every other name gets the bucket it got before, and no award rule changed. Build v3 notes (12/25/26): names under Competition Related (Tony, 12/25/26). An event name written as "Competition Related | Hillsboro Competition" (the second dropdown on the Trackers Event form saves competitions this way, trackers.html Build v27) that has no bucket of its own takes the bucket Competition Related has, so those hours count wherever Competition Related counts. A bucket picked for such a name in /admin still wins. Every other name gets the bucket it got before, and no award rule changed. Build v2 notes (10/28/26): ribbon swatch colors sampled from the PSC Proficiency Awards document (red d81e00, blue 021eaa, yellow fffb00, gold ffd300, green 007600, silver a9a9a9; Chief's gold cba000) so the /admin swatches match the guide. No rule changed. Build v1 notes: Cadet awards, shared by /admin (Awards tool) and the Trackers cadet PDF.
    The 21-award list (PSC proficiency awards as the unit applies them, the Congressional Award, and the four RPD unit
    awards), the event buckets that feed the counted awards, and one compute() that turns a cadet's attendance,
    logged events, roster join date, and the advisor's award ledger into a status per award. Rules (Tony, 10/28/26):
@@ -13,7 +13,7 @@
 (function (global) {
   'use strict';
 
-  const BUILD = 3;
+  const BUILD = 4;
   const MEETING_HOURS = 3;
 
   /* ── Event buckets. One bucket per event name; 'crime+drug' counts for both. ── */
@@ -33,7 +33,7 @@
 
   // Starting map for the unit's event names (Tony, 10/28/26). The advisor can change any of these in /admin.
   const DEFAULT_BUCKETS = {
-    'bi-weekly': 'train', 'competition related': 'train', 'ride along academy': 'train', 'swat camp': 'train',
+    'bi-weekly': 'train', 'competition related': 'train', 'competition training': 'train', 'ride along academy': 'train', 'swat camp': 'train',
     'christmas parade': 'comm', 'cottonwood arts festival': 'comm', 'gobble hobble': 'comm', 'july 4th': 'comm',
     'risd football': 'comm', "santa's village": 'comm', 'summer safety camp': 'comm', 'wildflower festival': 'comm',
     'criminal investigations division | service hours': 'serv', 'ride along | service hours': 'serv', 'uas drone unit': 'serv',
@@ -59,13 +59,36 @@
     const i = n.indexOf('|');
     return i > 0 && n.slice(0, i).trim() === COMP_PARENT && n.slice(i + 1).trim() !== '';
   }
+  // Build v4, the 2027 names: "Competition Training" is practice and "Competition | TLEEAA" is one competition (the Trackers
+  // form saves them this way from trackers.html Build v28; its compKind is the same rule as compPart here, change both together).
+  const COMP_NEW = 'competition', COMP_TRAIN = 'competition training';
+  function underCompNew(n) {
+    const i = n.indexOf('|');
+    return i > 0 && n.slice(0, i).trim() === COMP_NEW && n.slice(i + 1).trim() !== '';
+  }
+  // Which part of the Competition section a name is: 'legacy' (Competition Related, alone or with a name after it),
+  // 'training' (Competition Training), 'event' (Competition | name), or '' for a name that is not a competition name.
+  function compPart(name) {
+    const n = norm(name);
+    if (n === COMP_PARENT || underComp(n)) return 'legacy';
+    if (n === COMP_TRAIN) return 'training';
+    if (underCompNew(n)) return 'event';
+    return '';
+  }
+  // A name the site knows by itself: one in the starting map, Competition Related, or Competition Training. Such a name was
+  // picked from the list, not typed under Other, even after it comes off the Event names list.
+  function builtIn(name) {
+    const n = norm(name);
+    return !!n && (Object.prototype.hasOwnProperty.call(DEFAULT_BUCKETS, n) || n === COMP_PARENT || n === COMP_TRAIN);
+  }
   // bucket for an event name: the advisor's map first, then the starting map; a name under Competition Related with no
-  // bucket of its own takes Competition Related's; else none
+  // bucket of its own takes Competition Related's; a competition written the 2027 way counts as training; else none
   function bucketOf(name, buckets) {
     const n = norm(name); if (!n) return 'none';
     if (buckets && Object.prototype.hasOwnProperty.call(buckets, n)) return buckets[n] || 'none';
     if (DEFAULT_BUCKETS[n]) return DEFAULT_BUCKETS[n];
     if (underComp(n)) return bucketOf(COMP_PARENT, buckets);
+    if (underCompNew(n)) return 'train';
     return 'none';
   }
   function bucketHas(b, key) { return String(b || 'none').split('+').indexOf(key) >= 0; }
@@ -75,7 +98,7 @@
   const AWARDS = [
     { key: 'train', name: 'Law Enforcement Training', group: 'psc', how: 'hours', target: 60, ribbon: ['#d81e00', '#021eaa'],
       req: '60 hours of training, accumulated from the day the cadet joined.',
-      fill: 'Weekly meetings marked Present (3 hrs each), Bi-Weekly, Competition Related, Ride Along Academy, SWAT Camp.' },
+      fill: 'Weekly meetings marked Present (3 hrs each), Bi-Weekly, Competition Training and competitions (Competition Related through 2026), Ride Along Academy, SWAT Camp.' },
     { key: 'comm', name: 'Community Service', group: 'psc', how: 'hours', target: 100, ribbon: ['#021eaa', '#fffb00'],
       req: '100 hours of community service, accumulated. Crime prevention events and department service hours do not count here.',
       fill: 'Christmas Parade, Cottonwood Arts Festival, Gobble Hobble, July 4th, RISD Football, Santa\'s Village, Summer Safety Camp, Wildflower Festival.' },
@@ -361,7 +384,7 @@
 
   global.RPDAwards = {
     BUILD, MEETING_HOURS, BUCKETS, BUCKET_LABEL, DEFAULT_BUCKETS, AWARDS, BY_KEY, CONGRESS,
-    norm, bucketOf, bucketHas, compute, summary, stateLabel, entryOf, blankEntry, presentedFor,
+    norm, bucketOf, bucketHas, compPart, builtIn, compute, summary, stateLabel, entryOf, blankEntry, presentedFor,
     sessionsFrom, yearsAvailable, ribbonHtml, fmt, fmtH, todayIso, addYears, isIso
   };
 })(typeof window !== 'undefined' ? window : globalThis);

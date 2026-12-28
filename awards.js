@@ -1,4 +1,4 @@
-/* awards.js  |  Build v4  |  updated 2026-12-27  |  Build v4: the 2027 competition names (Tony, 12/27/26: "we will do Competition Training and then I will have Competition | XXXX", and hours at the competition itself still count toward Law Enforcement Training). "Competition Training" is in the starting map as Law Enforcement Training, and a name written as "Competition | TLEEAA" that has no bucket of its own counts as Law Enforcement Training too; a bucket picked for a name in /admin still wins. compPart(name) says which part of the year-end report's Competition section a name is: legacy (Competition Related and the names under it), training (Competition Training), or event (Competition | name). builtIn(name) says whether the site knows a name by itself (the starting map, Competition Related, Competition Training), so /admin stops calling such a name "typed" once it comes off the Event names list. Every other name gets the bucket it got before, and no award rule changed. Build v3 notes (12/25/26): names under Competition Related (Tony, 12/25/26). An event name written as "Competition Related | Hillsboro Competition" (the second dropdown on the Trackers Event form saves competitions this way, trackers.html Build v27) that has no bucket of its own takes the bucket Competition Related has, so those hours count wherever Competition Related counts. A bucket picked for such a name in /admin still wins. Every other name gets the bucket it got before, and no award rule changed. Build v2 notes (10/28/26): ribbon swatch colors sampled from the PSC Proficiency Awards document (red d81e00, blue 021eaa, yellow fffb00, gold ffd300, green 007600, silver a9a9a9; Chief's gold cba000) so the /admin swatches match the guide. No rule changed. Build v1 notes: Cadet awards, shared by /admin (Awards tool) and the Trackers cadet PDF.
+/* awards.js  |  Build v5  |  updated 2026-12-27  |  Build v5: the award year on every entry (Tony, 12/27/26: "they should say presented DATE for year X so it isn't confusing when entered"). An entry can carry fy, the calendar year the award was earned for, which is not the year it was handed out (the 2025 awards went out at the May 2026 banquet). presentedText() is the one wording for an entry, "Presented May 7, 2026 for year 2025", and every Presented line compute() returns uses it, so the /admin cards, the cadet PDF on Trackers, and the Cadet File read the same. The Crime Prevention and Physical Fitness rows also name the other years they were presented for (r.others), so a past year is not hidden while another award year is picked, and a presented year with no events on file no longer reads "0 events". Tenure lines give the years of service beside the award year. yearsCompleted() gives the full years of membership on a given day, which the awards list in /admin uses for Tenure. No award rule changed, and an entry saved before v5 with no fy shows its date alone. Build v4 notes (12/27/26): the 2027 competition names (Tony, 12/27/26: "we will do Competition Training and then I will have Competition | XXXX", and hours at the competition itself still count toward Law Enforcement Training). "Competition Training" is in the starting map as Law Enforcement Training, and a name written as "Competition | TLEEAA" that has no bucket of its own counts as Law Enforcement Training too; a bucket picked for a name in /admin still wins. compPart(name) says which part of the year-end report's Competition section a name is: legacy (Competition Related and the names under it), training (Competition Training), or event (Competition | name). builtIn(name) says whether the site knows a name by itself (the starting map, Competition Related, Competition Training), so /admin stops calling such a name "typed" once it comes off the Event names list. Every other name gets the bucket it got before, and no award rule changed. Build v3 notes (12/25/26): names under Competition Related (Tony, 12/25/26). An event name written as "Competition Related | Hillsboro Competition" (the second dropdown on the Trackers Event form saves competitions this way, trackers.html Build v27) that has no bucket of its own takes the bucket Competition Related has, so those hours count wherever Competition Related counts. A bucket picked for such a name in /admin still wins. Every other name gets the bucket it got before, and no award rule changed. Build v2 notes (10/28/26): ribbon swatch colors sampled from the PSC Proficiency Awards document (red d81e00, blue 021eaa, yellow fffb00, gold ffd300, green 007600, silver a9a9a9; Chief's gold cba000) so the /admin swatches match the guide. No rule changed. Build v1 notes: Cadet awards, shared by /admin (Awards tool) and the Trackers cadet PDF.
    The 21-award list (PSC proficiency awards as the unit applies them, the Congressional Award, and the four RPD unit
    awards), the event buckets that feed the counted awards, and one compute() that turns a cadet's attendance,
    logged events, roster join date, and the advisor's award ledger into a status per award. Rules (Tony, 10/28/26):
@@ -13,7 +13,7 @@
 (function (global) {
   'use strict';
 
-  const BUILD = 4;
+  const BUILD = 5;
   const MEETING_HOURS = 3;
 
   /* ── Event buckets. One bucket per event name; 'crime+drug' counts for both. ── */
@@ -185,6 +185,39 @@
       .slice().sort((a, b) => String(a.on || '').localeCompare(String(b.on || '')));
   }
 
+  /* ── The award year on an entry (Build v5; Tony, 12/27/26: "they should say presented DATE for year X so it isn't
+       confusing when entered"). fy is the calendar year an award was earned for, which is not the year it was handed
+       out: the 2025 awards went out at the May 2026 banquet. Crime Prevention and Physical Fitness already keep that
+       year in `year`, and Perfect Attendance keeps the year its membership year ended there (or Y2 for membership
+       year 2). Tenure's `year` is the years completed, so it never stands for the award year. An entry saved before
+       v5 with no fy shows its date alone. ── */
+  function forYear(x, how) {
+    if (!x) return '';
+    if (x.fy != null && String(x.fy).trim() !== '') return String(x.fy).trim();
+    if ((how === 'year' || how === 'fitness' || how === 'anniv') && x.year != null && String(x.year).trim() !== '') return String(x.year).trim();
+    return '';
+  }
+  // "May 7, 2026 for year 2025", with the level or place first when the entry has one
+  function entryText(x, how) {
+    const fy = forYear(x, how);
+    const label = /^Y\d+$/.test(fy) ? 'membership year ' + fy.slice(1) : (fy ? 'year ' + fy : '');
+    return (x.lvl ? x.lvl + ', ' : '') + fmt(x.on) + (label ? ' for ' + label : '');
+  }
+  // "Presented May 7, 2026 for year 2025": the one wording for an entry, on the /admin cards, the cadet PDF, and the
+  // Cadet File. Several entries of one award read "Presented Apr 10, 2025 for year 2024; May 7, 2026 for year 2025".
+  function presentedText(list, how) {
+    list = (Array.isArray(list) ? list : [list]).filter(Boolean);
+    return list.length ? 'Presented ' + list.map(x => entryText(x, how)).join('; ') : '';
+  }
+  // the same words inside a sentence: "presented May 7, 2026 for year 2025"
+  function presentedLower(list, how) { const t = presentedText(list, how); return t ? 'p' + t.slice(1) : ''; }
+  // full years of membership completed on a given day: 0 before the first anniversary, null without both dates
+  function yearsCompleted(join, on) {
+    if (!isIso(join) || !isIso(on)) return null;
+    let n = 0; while (addYears(join, n + 1) <= on && n < 60) n++;
+    return n;
+  }
+
   /* ── compute: one cadet, every award ──
        opts: { p (roster entry), roll (attendance rollup entry, all time), buckets, ledger, year, today, sessionsFrom }
        roll.meetings: [{date,status}] marked meetings; roll.events: this cadet's logged events; roll.present: count */
@@ -208,7 +241,7 @@
         r.progress = { hours: hrs, meetingHours: meet, eventHours: extra, target: a.target };
         r.pct = Math.min(100, Math.round(hrs / a.target * 100));
         r.presented = presentedFor(entry, a.key);
-        if (r.presented.length) { r.state = 'presented'; r.line = 'Presented ' + fmt(r.presented[0].on); r.detail = fmtH(hrs) + ' hrs on record'; }
+        if (r.presented.length) { r.state = 'presented'; r.line = presentedText(r.presented, a.how); r.detail = fmtH(hrs) + ' hrs on record'; }
         else if (hrs >= a.target) { r.state = 'earned'; r.ready = true; r.line = fmtH(hrs) + ' of ' + a.target + ' hrs, earned'; r.detail = 'Not yet presented'; }
         else { r.state = r.pct >= 75 ? 'close' : (hrs > 0 ? 'progress' : 'none'); r.line = fmtH(hrs) + ' of ' + a.target + ' hrs'; r.detail = fmtH(a.target - hrs) + ' to go'; }
         if (a.key === 'train' && hrs > 0) r.detail += (r.detail ? ' (' : '(') + (roll.present || 0) + ' meetings = ' + fmtH(meet) + ' hrs, events ' + fmtH(extra) + ' hrs)';
@@ -222,7 +255,7 @@
         r.pct = Math.min(100, Math.round(hrs / a.target * 100));
         r.presented = presentedFor(entry, a.key);
         const parts = [fmtH(hrs) + ' of ' + a.target + ' hrs', projects + ' of ' + a.projects + ' projects', trained ? 'training done' : 'training not recorded'];
-        if (r.presented.length) { r.state = 'presented'; r.line = 'Presented ' + fmt(r.presented[0].on); r.detail = parts.join(', '); }
+        if (r.presented.length) { r.state = 'presented'; r.line = presentedText(r.presented, a.how); r.detail = parts.join(', '); }
         else if (hrs >= a.target && projects >= a.projects && trained) { r.state = 'earned'; r.ready = true; r.line = 'Earned'; r.detail = parts.join(', '); }
         else { r.state = (hrs > 0 || trained) ? (r.pct >= 75 && projects >= a.projects ? 'close' : 'progress') : 'none'; r.line = parts.join(', '); r.detail = ''; }
       }
@@ -233,7 +266,7 @@
         r.presented = presentedFor(entry, a.key);
         r.state = r.presented.length ? 'presented' : 'info';
         const hrs = 'Public Service ' + fmtH(ps) + ', Personal Development ' + fmtH(pd) + ', Physical Fitness ' + fmtH(pf) + ' hrs';
-        r.line = r.presented.length ? r.presented.map(x => (x.lvl || 'Award') + ' ' + fmt(x.on)).join('; ') : ((level ? level + ' hours met: ' : 'Below Bronze certificate hours: ') + hrs);
+        r.line = r.presented.length ? presentedText(r.presented, a.how) : ((level ? level + ' hours met: ' : 'Below Bronze certificate hours: ') + hrs);
         r.detail = (r.presented.length ? hrs + '. ' : '') + 'Expedition ' + fmtH(ex) + ' hrs logged; expedition days and the minimum months are not tracked here.';
       }
       else if (a.how === 'year') {
@@ -244,10 +277,13 @@
         r.pct = Math.min(100, Math.round(dates.length / a.target * 100));
         r.presented = presentedFor(entry, a.key, year);
         const all = presentedFor(entry, a.key);
-        if (r.presented.length) { r.state = 'presented'; r.line = 'Presented ' + fmt(r.presented[0].on) + ' for ' + year; r.detail = dates.length + ' events in ' + year; }
+        if (r.presented.length) { r.state = 'presented'; r.line = presentedText(r.presented, a.how); r.detail = dates.length ? dates.length + ' events in ' + year : ''; }   // v5: no "0 events" beside an award from before the events were logged
         else if (dates.length >= a.target) { r.state = 'earned'; r.ready = true; r.line = dates.length + ' of ' + a.target + ' events in ' + year + ', earned'; r.detail = 'Not yet presented'; }
         else { r.state = dates.length >= a.target - 1 ? 'close' : (dates.length ? 'progress' : 'none'); r.line = dates.length + ' of ' + a.target + ' events in ' + year; r.detail = (a.target - dates.length) + ' to go'; }
         if (all.length) r.history = all.map(x => x.year).filter(Boolean);
+        // v5: the entries for every other year ride along, and the row names them, so a past year shows while another is picked
+        r.others = all.filter(x => String(x.year || '') !== String(year));
+        if (r.others.length) r.detail = (r.detail ? r.detail + '. ' : '') + 'Other years: ' + presentedLower(r.others, a.how);
       }
       else if (a.how === 'fitness') {
         const rows = (entry.rows || []).filter(x => x && isIso(x.on) && yearOf(x.on) === year && x.pct !== '' && x.pct != null && !isNaN(Number(x.pct)))
@@ -256,11 +292,13 @@
         const first = rows[0] || null, last = rows.length > 1 ? rows[rows.length - 1] : null;
         r.progress = { rows, first, last };
         r.presented = presentedFor(entry, a.key, year);
-        if (r.presented.length) { r.state = 'presented'; r.line = 'Presented ' + fmt(r.presented[0].on) + ' for ' + year; r.detail = first && last ? fmtH(first.pct) + '% to ' + fmtH(last.pct) + '%' : ''; }
+        if (r.presented.length) { r.state = 'presented'; r.line = presentedText(r.presented, a.how); r.detail = first && last ? fmtH(first.pct) + '% to ' + fmtH(last.pct) + '%' : ''; }
         else if (!first) { r.state = 'none'; r.line = 'No rowing percentage recorded for ' + year; r.detail = 'Record the first row of the year, then the retest.'; }
         else if (!last) { r.state = 'progress'; r.pct = 50; r.line = 'Baseline ' + fmtH(first.pct) + '% on ' + fmt(first.on); r.detail = 'Retest due by Dec 31, ' + year; }
         else if (Number(last.pct) > Number(first.pct)) { r.state = 'earned'; r.ready = true; r.pct = 100; r.line = 'Improved ' + fmtH(first.pct) + '% to ' + fmtH(last.pct) + '%, earned'; r.detail = fmt(first.on) + ' to ' + fmt(last.on) + ', not yet presented'; }
         else { r.state = 'progress'; r.pct = 50; r.line = fmtH(first.pct) + '% to ' + fmtH(last.pct) + '%, no improvement yet'; r.detail = 'Latest row ' + fmt(last.on) + '; another row before Dec 31 can still earn it.'; }
+        r.others = presentedFor(entry, a.key).filter(x => String(x.year || '') !== String(year));   // v5: as for Crime Prevention
+        if (r.others.length) r.detail = (r.detail ? r.detail + '. ' : '') + 'Other years: ' + presentedLower(r.others, a.how);
       }
       else if (a.how === 'anniv') {
         r.presented = presentedFor(entry, a.key);
@@ -289,6 +327,7 @@
           const cur = years[years.length - 1];
           const readyYears = years.filter(y => y.done && y.st === 'earned' && !y.presented.length);
           const presentedYears = years.filter(y => y.presented.length);
+          const presAll = []; presentedYears.forEach(y => y.presented.forEach(x => { if (presAll.indexOf(x) < 0) presAll.push(x); }));   // v5: the entries themselves, for the wording
           r.year = cur ? cur.label : null;
           if (readyYears.length) { r.state = 'earned'; r.ready = true; r.line = 'Year ' + readyYears.map(y => y.n).join(', ') + ' earned, not yet presented'; r.detail = readyYears.map(y => fmt(y.start) + ' to ' + fmt(y.last)).join('; '); }
           else if (cur && !cur.done) {
@@ -297,9 +336,9 @@
             r.pct = cur.st === 'ontrack' ? Math.round(elapsed * 100) : 0;
             r.line = (cur.st === 'ontrack' ? 'On track, year ' + cur.n + ' ends ' + fmt(cur.last) : 'Not this year: ' + cur.note);
             r.detail = cur.st === 'ontrack' ? cur.note : ('Year ' + cur.n + ' runs ' + fmt(cur.start) + ' to ' + fmt(cur.last));
-            if (presentedYears.length) r.line = 'Presented for ' + presentedYears.map(y => y.label).join(', ') + '; ' + r.line.charAt(0).toLowerCase() + r.line.slice(1);
+            if (presentedYears.length) r.line = presentedText(presAll, a.how) + '; ' + r.line.charAt(0).toLowerCase() + r.line.slice(1);
           }
-          else if (presentedYears.length) { r.state = 'presented'; r.line = 'Presented for ' + presentedYears.map(y => y.label).join(', '); r.detail = ''; }
+          else if (presentedYears.length) { r.state = 'presented'; r.line = presentedText(presAll, a.how); r.detail = ''; }
           else { r.state = 'none'; r.line = cur ? ('Year ' + cur.n + ': ' + cur.note) : 'Nothing on file'; r.detail = ''; }
           const checks = years.filter(y => y.done && y.st === 'check' && !y.presented.length);
           if (checks.length && r.state !== 'earned') r.detail = (r.detail ? r.detail + '. ' : '') + 'Year ' + checks.map(y => y.n).join(', ') + ' needs a manual check: ' + checks[0].note;
@@ -316,10 +355,13 @@
           r.progress = { years: yrs, next, join, device };
           const have = r.presented.map(x => Number(x.year) || 0);
           const maxPres = have.length ? Math.max.apply(null, have) : 0;
+          // v5: the entry with the most years is what was last presented; its wording carries the date and the award year
+          const last = r.presented.slice().sort((x, y) => ((Number(x.year) || 0) - (Number(y.year) || 0)) || String(x.on || '').localeCompare(String(y.on || ''))).pop() || null;
+          const yrsTxt = n => n + ' year' + (n === 1 ? '' : 's');
           const elapsed = Math.max(0, Math.min(1, (new Date(today + 'T12:00:00') - new Date(addYears(join, yrs) + 'T12:00:00')) / (new Date(next + 'T12:00:00') - new Date(addYears(join, yrs) + 'T12:00:00'))));
           if (yrs < 1) { r.state = 'progress'; r.pct = Math.round(elapsed * 100); r.line = 'First anniversary ' + fmt(next); r.detail = 'Joined ' + fmt(join); }
-          else if (maxPres >= yrs) { r.state = 'presented'; r.line = 'Presented for year ' + maxPres + ' (' + device + ')'; r.detail = 'Next anniversary ' + fmt(next); }
-          else { r.state = 'earned'; r.ready = true; r.line = yrs + ' year' + (yrs > 1 ? 's' : '') + ' completed, ' + device; r.detail = (maxPres ? 'Presented through year ' + maxPres + '; year ' : 'Year ') + yrs + ' not yet presented. Next anniversary ' + fmt(next); }
+          else if (maxPres >= yrs) { r.state = 'presented'; r.line = presentedText(last, a.how) + ' (' + yrsTxt(maxPres) + ', ' + device + ')'; r.detail = 'Next anniversary ' + fmt(next); }
+          else { r.state = 'earned'; r.ready = true; r.line = yrs + ' year' + (yrs > 1 ? 's' : '') + ' completed, ' + device; r.detail = 'Not yet presented. ' + (last ? 'Last ' + presentedLower(last, a.how) + ' (' + yrsTxt(maxPres) + '). ' : '') + 'Next anniversary ' + fmt(next); }
           r.year = yrs;
         }
       }
@@ -331,16 +373,16 @@
           const got = parts.filter(x => has(x[0])).map(x => x[1]);
           r.progress = { redCross: got };
           const rc = got.length ? 'Red Cross logged: ' + got.join(', ') : 'No Red Cross events logged';
-          if (r.presented.length) { r.state = 'presented'; r.line = 'Presented ' + r.presented.map(x => fmt(x.on)).join(', '); r.detail = rc; }
+          if (r.presented.length) { r.state = 'presented'; r.line = presentedText(r.presented, a.how); r.detail = rc; }
           else if (a.key === 'efr' && got.length === 3) { r.state = 'earned'; r.ready = true; r.line = 'Ready: AED, CPR, and First Aid all logged'; r.detail = 'Not yet presented'; }
           else { r.state = 'manual'; r.line = 'Not yet awarded'; r.detail = rc + (a.key === 'emergency' ? '. Disaster training and the exercise are recorded by the advisor.' : ''); }
         } else if (a.key === 'ridealong') {
           const hrs = Math.round(events.filter(e => norm(e.event) === 'ride along academy').reduce((s, e) => s + (Number(e.hours) || 0), 0) * 100) / 100;
           r.progress = { academyHours: hrs };
-          if (r.presented.length) { r.state = 'presented'; r.line = 'Presented ' + r.presented.map(x => fmt(x.on)).join(', '); r.detail = ''; }
+          if (r.presented.length) { r.state = 'presented'; r.line = presentedText(r.presented, a.how); r.detail = ''; }
           else { r.state = 'manual'; r.line = 'Not yet awarded'; r.detail = hrs ? 'Ride Along Academy: ' + fmtH(hrs) + ' hrs logged' : 'No Ride Along Academy hours logged'; }
         } else {
-          if (r.presented.length) { r.state = 'presented'; r.line = 'Presented ' + r.presented.map(x => (x.lvl ? x.lvl + ', ' : '') + fmt(x.on)).join('; '); r.detail = ''; }
+          if (r.presented.length) { r.state = 'presented'; r.line = presentedText(r.presented, a.how); r.detail = ''; }
           else { r.state = 'manual'; r.line = 'Not yet awarded'; r.detail = ''; }
         }
       }
@@ -385,6 +427,7 @@
   global.RPDAwards = {
     BUILD, MEETING_HOURS, BUCKETS, BUCKET_LABEL, DEFAULT_BUCKETS, AWARDS, BY_KEY, CONGRESS,
     norm, bucketOf, bucketHas, compPart, builtIn, compute, summary, stateLabel, entryOf, blankEntry, presentedFor,
-    sessionsFrom, yearsAvailable, ribbonHtml, fmt, fmtH, todayIso, addYears, isIso
+    sessionsFrom, yearsAvailable, ribbonHtml, fmt, fmtH, todayIso, addYears, isIso,
+    forYear, entryText, presentedText, yearsCompleted
   };
 })(typeof window !== 'undefined' ? window : globalThis);
